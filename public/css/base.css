@@ -40,6 +40,8 @@ body.reading header, body.reading nav, body.reading .hint, body.reading .zzz { d
 .zzz { position: fixed; width: 0; height: 0; pointer-events: none; color: #e1eeff; font-size: 15px; text-shadow: 0 0 4px #04100d; }
 .zzz span { position: absolute; left: 0; bottom: 0; opacity: 0; animation: snore 3.2s linear infinite; }
 .zzz span + span { animation-delay: -1.6s; }
+/* on the 404 page she is large, so are her z's */
+.zzz.big { font-size: 26px; }
 @keyframes snore { 0% { opacity: 0; transform: translate(0, 0) scale(.7); } 35% { opacity: .9; } 100% { opacity: 0; transform: translate(-20px, -32px) scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .zzz span { animation: none; opacity: .8; } .zzz span + span { transform: translate(-9px, -13px); } }
 
@@ -66,3 +68,9 @@ a { color: var(--link); text-underline-offset: 4px; }
 .toggles button[aria-pressed='true'] { color: var(--accent); }
 /* on narrow screens the tabs use the whole bottom edge */
 @media (max-width: 899px) { body.reading :is(.credit, .toggles) { display: none; } }
+
+/* the page for wrong addresses: words on top, the sleeping cat below */
+.lost { position: fixed; left: 0; right: 0; top: 12%; padding: 0 22px; text-align: center; text-shadow: 0 0 6px #04100d, 0 0 3px #04100d; }
+.lost p { margin: 0 0 6px; }
+.lost .code { font-size: 44px; font-weight: 700; line-height: 1.2; color: var(--accent); }
+.lost a { display: inline-block; padding: 10px; }

@@ -28,19 +28,20 @@ const grumpy = (cat) => asleep(cat) && stage.time - cat.disturbed < GRUMPY_SECON
 /** Where the z's start, or null while she is not sleeping soundly. */
 export function snoreSpot(cat) {
   if (!asleep(cat) || grumpy(cat)) return null;
-  const { x, y, scale } = seat();
+  const { x, y, scale } = seat(cat);
   return { x: x - 34 * scale, y: y - 40 * scale };
 }
 
 /** Where she sits. Everything of the cat is measured from this point. */
-function seat() {
+function seat(cat) {
+  if (cat.at) return cat.at; // a page can put her somewhere else
   const scale = stage.width >= WIDE ? 1.72 : 1.14;
   return { x: stage.width - 62 * scale, y: stage.height - 24 * scale, scale };
 }
 
 /** Is the point on her? Follows her shape, with a small margin for fingers. */
 export function touchesCat(cat, x, y) {
-  const at = seat();
+  const at = seat(cat);
   const dx = (x - at.x) / at.scale;
   const dy = (y - at.y) / at.scale;
   const inside = (cx, cy, rx, ry) => ((dx - cx) / rx) ** 2 + ((dy - cy) / ry) ** 2 < 1;
@@ -57,7 +58,7 @@ export function petCat(cat) {
   }
   if (stage.time - cat.petted < HEART_PAUSE) return;
   cat.petted = stage.time;
-  const { x, y, scale } = seat();
+  const { x, y, scale } = seat(cat);
   cat.hearts = [-20, 2, -8].map((dx, i) => ({ x: x + dx * scale, y: y - 100 * scale, age: -i * 0.22 }));
 }
 
@@ -77,7 +78,7 @@ export function moveCat(cat, dt, fish, onHit) {
     const lands = STRIKE_SECONDS * (1 - LANDS); // counted down, like the strike
     if (before > lands && cat.strike <= lands) {
       cat.splashes.push({ ...cat.target, age: 0 });
-      const { x, y, scale } = seat();
+      const { x, y, scale } = seat(cat);
       onHit(cat.prey, { x, y: y - 30 * scale });
     }
     return;
@@ -85,7 +86,7 @@ export function moveCat(cat, dt, fish, onHit) {
   cat.rest = Math.max(0, cat.rest - dt);
   if (cat.rest || asleep(cat)) return;
 
-  const { x, y, scale } = seat();
+  const { x, y, scale } = seat(cat);
   const sx = x + SHOULDER[0] * scale;
   const sy = y + SHOULDER[1] * scale;
   const near = (part) => part.x < x && Math.hypot(part.x - sx, part.y - sy) < (ARM + 24) * scale;
@@ -113,7 +114,7 @@ function pawAt(p, hit) {
 
 export function drawCat(cat) {
   const { g, time } = stage;
-  const { x, y, scale: s } = seat();
+  const { x, y, scale: s } = seat(cat);
   const at = (dx, dy) => [x + dx * s, y + dy * s];
   /** Fur patch with its own dash direction. */
   const patch = (dx, dy, rx, ry, turn, color, dash) => {
@@ -156,16 +157,18 @@ export function drawCat(cat) {
 
   /** Rolled up on the stone, head resting on her paws, breathing slowly. */
   function curledUp() {
-    const breath = Math.sin(time * 1.1) * 1.3;
+    // shown big on her own page, she breathes deeper and an ear flicks as she dreams
+    const breath = Math.sin(time * 1.1) * (cat.at ? 2.8 : 1.3);
+    const ear = cat.at && time % 4.2 < 0.3 ? Math.sin((time % 4.2) / 0.3 * Math.PI) * 7 : 0;
     patch(8, -17 - breath * 0.5, 35, 20 + breath, 0, FUR, 0);
     patch(22, -23 - breath, 17, 12, 0.3, GINGER, 0.5);
     patch(0, -29 - breath, 11, 7, -0.2, DARK, 0);
 
     const head = [-19, -15];
     const near = (dx, dy) => [head[0] + dx, head[1] + dy];
-    triangle(near(-19, -4), near(-17, -27), near(-3, -15), GINGER);
+    triangle(near(-19, -4), near(-17 - ear, -27 + ear * 0.6), near(-3, -15), GINGER);
     triangle(near(17, -5), near(13, -27), near(1, -15), DARK);
-    triangle(near(-15, -10), near(-15, -21), near(-7, -14), '#f2a4ae');
+    triangle(near(-15, -10), near(-15 - ear * 0.8, -21 + ear * 0.5), near(-7, -14), '#f2a4ae');
     triangle(near(12, -11), near(11, -21), near(5, -14), '#f2a4ae');
     patch(...head, 21, 17, 0, FUR, 0);
     patch(...near(-11, -7), 9, 7, -0.5, GINGER, 0);
@@ -294,7 +297,7 @@ function stamp(rows, x, y, color) {
 /** Hearts and exclamation marks. Drawn last, so they stay bright at night. */
 export function drawCatSigns(cat) {
   const { time } = stage;
-  const { x, y, scale: s } = seat();
+  const { x, y, scale: s } = seat(cat);
   // hearts for being petted
   for (const heart of cat.hearts) {
     if (heart.age < 0) continue;
