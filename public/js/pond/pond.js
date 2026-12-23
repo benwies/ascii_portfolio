@@ -8,6 +8,7 @@ import { paintSplash, SPLASH_SECONDS } from './splash.js';
 import { createTitle } from './title.js';
 
 const MAX_FOOD = 12;
+const FISH_PER_FOOD = 3; // the others keep swimming, so they do not all pile up
 
 export function createPond(canvas, titleCanvas, { onLayout }) {
   const output = createDotCanvas(canvas);
@@ -44,6 +45,20 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     state.rings.push({ x: head.x, y: head.y, age: 0 });
   }
 
+  /** Moves all fish. Only the closest few go for each piece of food. */
+  function feed(step) {
+    const distance = (fish, piece) => Math.hypot(piece.x - fish.body[0].x, piece.y - fish.body[0].y);
+    const claims = state.food.map((piece) => ({
+      piece,
+      hunters: [...state.fish].sort((a, b) => distance(a, piece) - distance(b, piece)).slice(0, FISH_PER_FOOD),
+    }));
+    for (const fish of state.fish) {
+      // a piece eaten earlier in this frame is gone for everyone else
+      const wanted = claims.filter((claim) => claim.hunters.includes(fish) && state.food.includes(claim.piece));
+      swim(fish, step, wanted.map((claim) => claim.piece), eat);
+    }
+  }
+
   function frame(now) {
     requestAnimationFrame(frame);
     // an open section keeps a still background to save power
@@ -76,7 +91,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
       for (let i = 0; i < cols; i++, k++) angles[k] = across[i] * down;
     }
     const step = reducedMotion && !state.food.length ? 0 : dt;
-    state.fish.forEach((fish) => swim(fish, step, state.food, eat));
+    feed(step);
     state.rings.forEach((ring) => { ring.age += dt; });
     state.rings = state.rings.filter((ring) => ring.age < 1.8);
 
