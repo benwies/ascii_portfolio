@@ -20,7 +20,7 @@ export const createCat = () => ({ strike: 0, rest: 1, target: null, splashes: []
 
 /** Where she sits. Everything of the cat is measured from this point. */
 function seat() {
-  const scale = stage.width >= WIDE ? 1.6 : 1.05;
+  const scale = stage.width >= WIDE ? 1.72 : 1.14;
   return { x: stage.width - 62 * scale, y: stage.height - 24 * scale, scale };
 }
 
