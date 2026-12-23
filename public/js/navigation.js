@@ -1,5 +1,6 @@
 /** Opens and closes the sections. Only known ids are ever accepted. */
-import { PADS } from './config.js';
+import { PADS, WIDE } from './config.js';
+import { paintLabel } from './label.js';
 
 const PRESS_MS = 180; // the pad sinks before its section opens
 
@@ -45,9 +46,10 @@ export function createNavigation({ onChange, onPress }) {
         show(id);
       }, PRESS_MS);
     });
-    // the name sits on its own small plate, so it is not lost between fish and weeds
-    const name = document.createElement('span');
-    name.textContent = id;
+    // the name is painted in the same dashes as the headline, the label keeps it readable for screen readers
+    pad.setAttribute('aria-label', id);
+    const name = document.createElement('canvas');
+    name.setAttribute('aria-hidden', 'true');
     pad.append(name);
     pad.addEventListener('pointerdown', () => onPress(i, true));
     // finger or mouse moved away without a click: let the pad come up again
@@ -68,6 +70,7 @@ export function createNavigation({ onChange, onPress }) {
   return {
     /** Moves the invisible pad buttons over the painted lily pads. */
     placePads(pads) {
+      padButtons.forEach((button, i) => paintLabel(button.firstChild, ids[i], innerWidth >= WIDE ? 3 : 2.5));
       pads.forEach((pad, i) => Object.assign(padButtons[i].style, {
         left: `${pad.x}px`,
         top: `${pad.y - pad.r}px`,

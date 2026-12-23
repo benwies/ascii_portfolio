@@ -25,10 +25,8 @@ header p { margin: 0; font-size: 13px; }
 .winter header { text-shadow: 0 0 3px #04100d, 0 0 3px #04100d, 0 0 5px #04100d, 0 0 8px #04100d, 0 0 8px #04100d; }
 h1, h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.pad { position: fixed; display: flex; align-items: flex-end; justify-content: center; transform: translateX(-50%); border: 0; background: none; padding: 0; color: var(--text); font-size: 15px; letter-spacing: .08em; }
-.pad span { padding: 2px 10px 3px; border: 1px solid #cdffe638; border-radius: 3px; background: #06150fd4; line-height: 1.35; white-space: nowrap; }
-@media (min-width: 900px) { .pad { font-size: 17px; } }
-@media (hover: hover) { .pad:hover span { color: var(--accent); border-color: var(--accent); } }
+.pad { position: fixed; display: flex; align-items: flex-end; justify-content: center; transform: translateX(-50%); border: 0; background: none; padding: 0; color: var(--text); }
+@media (hover: hover) { .pad:hover canvas { filter: brightness(1.1) drop-shadow(0 0 5px #f0ffb8); } }
 .pad:focus-visible { outline: 1px dashed var(--accent); }
 /* light on the leaf under the mouse, and a ring of water when it is pushed */
 .pad::before, .pad::after { content: ''; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; border-radius: 50%; opacity: 0; pointer-events: none; }
