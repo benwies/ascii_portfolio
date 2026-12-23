@@ -1,0 +1,4 @@
+Contact: https://linkedin.com/in/benedikt-wiesner
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: de, en
+Canonical: https://0xbene.dev/.well-known/security.txt

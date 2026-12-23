@@ -1,0 +1,19 @@
+/* network diagram */
+#net { position: relative; height: 575px; margin: 0 -10px; }
+#nc { position: absolute; left: 0; top: 0; -webkit-mask-image: linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000); mask-image: linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000); }
+.hit { position: absolute; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: none; padding: 0; }
+.nl { position: absolute; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 72px; transform: translateX(-50%); border: 0; background: none; padding: 0; color: var(--text); font-size: 14px; letter-spacing: .06em; white-space: nowrap; text-shadow: 0 0 5px #04100d, 0 0 3px #04100d; }
+.nl.right { transform: none; justify-content: center; align-items: flex-start; }
+.nl.left { transform: translateX(-100%); justify-content: center; align-items: flex-end; }
+.nl[aria-pressed='true'] { color: var(--accent); }
+.say { position: absolute; left: 0; right: 0; z-index: 3; padding: 12px 24px; background: rgba(4, 18, 15, .96); border-block: 2px dotted var(--accent); line-height: 1.55; color: #f1f4e4; }
+.say b { display: block; color: var(--accent); }
+
+@media (min-width: 900px) {
+  #homelab:not([hidden]) { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); grid-template-rows: repeat(5, max-content) 1fr; column-gap: 56px; }
+  #homelab > * { grid-column: 2; }
+  #homelab > #net { grid-column: 1; grid-row: 1 / span 6; margin: 0; }
+  #homelab > .lead { font-size: 16px; }
+  #homelab h3:first-of-type { margin-top: 4px; }
+  #homelab ul { display: block; }
+}

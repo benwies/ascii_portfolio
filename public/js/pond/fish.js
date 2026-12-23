@@ -1,0 +1,128 @@
+import { TAU } from '../config.js';
+import { stage, blob, ellipse, curve, orient } from './stage.js';
+
+const SKINS = [
+  ['#f08a3c', '#fff1dc'],
+  ['#f4ead8', '#d94a2b'],
+  ['#e9b840', '#fbeaa8'],
+  ['#d9562f', '#2a2320'],
+];
+const SEGMENT = 9;
+const random = (a, b) => a + Math.random() * (b - a);
+
+export function createFish(width, height) {
+  return SKINS.map((skin, i) => {
+    const x = random(0.2, 0.8) * width;
+    const y = random(0.2, 0.8) * height;
+    const heading = random(0, TAU);
+    return {
+      skin,
+      heading,
+      speed: random(26, 38),
+      phase: random(0, 9),
+      size: i === 3 ? 13 : 16,
+      body: Array.from({ length: 11 }, (_, k) => ({
+        x: x - Math.cos(heading) * k * SEGMENT,
+        y: y - Math.sin(heading) * k * SEGMENT,
+      })),
+    };
+  });
+}
+
+/** Moves a fish. It heads for the nearest food, otherwise it wanders. */
+export function swim(fish, dt, food, onEat) {
+  const { width, height, time } = stage;
+  const head = fish.body[0];
+  let target = null;
+  let best = Infinity;
+  for (const piece of food) {
+    const distance = Math.hypot(piece.x - head.x, piece.y - head.y);
+    if (distance < best) [best, target] = [distance, piece];
+  }
+
+  let turn = Math.sin(time * 0.6 + fish.phase) * 0.6;
+  const nearEdge = head.x < 50 || head.x > width - 50 || head.y < 60 || head.y > height - 60;
+  const goal = target || (nearEdge ? { x: width / 2, y: height / 2 } : null);
+  if (goal) {
+    const wanted = Math.atan2(goal.y - head.y, goal.x - head.x) - fish.heading;
+    turn = Math.atan2(Math.sin(wanted), Math.cos(wanted)) * (target ? 3 : 1.2);
+  }
+  fish.heading += turn * dt;
+
+  const speed = fish.speed * (target ? 2.1 : 1);
+  head.x += Math.cos(fish.heading) * speed * dt;
+  head.y += Math.sin(fish.heading) * speed * dt;
+  if (target && best < 12) onEat(target, head);
+
+  for (let k = 1; k < fish.body.length; k++) {
+    const front = fish.body[k - 1];
+    const part = fish.body[k];
+    const angle = Math.atan2(part.y - front.y, part.x - front.x);
+    part.x = front.x + Math.cos(angle) * SEGMENT;
+    part.y = front.y + Math.sin(angle) * SEGMENT;
+  }
+}
+
+export function drawFish(fish) {
+  const { time } = stage;
+  const { body, skin, size, phase } = fish;
+  const last = body.length - 1;
+
+  // spine with the swimming wave applied
+  const spine = body.map((point, k) => {
+    const front = body[Math.max(0, k - 1)];
+    const rear = body[Math.min(last, k + 1)];
+    const angle = Math.atan2(front.y - rear.y, front.x - rear.x);
+    const wave = Math.sin(time * 5 + phase - k * 0.55) * k * 0.7;
+    return { x: point.x - Math.sin(angle) * wave, y: point.y + Math.cos(angle) * wave, angle };
+  });
+
+  // shadow
+  for (let k = 0; k <= last; k += 2) blob(spine[k].x + 16, spine[k].y + 26, size * (0.75 - k * 0.04), 'rgba(2,16,14,.22)');
+
+  // tail fin
+  const tail = spine[last];
+  const sway = Math.sin(time * 5 + phase - 7) * 0.3;
+  for (const o of [-0.75, -0.4, 0, 0.4, 0.75]) {
+    const a = tail.angle + Math.PI + o + sway;
+    const length = size * (2.2 + Math.abs(o));
+    curve([tail.x, tail.y,
+      tail.x + Math.cos(a - o * 0.4) * length * 0.6, tail.y + Math.sin(a - o * 0.4) * length * 0.6,
+      tail.x + Math.cos(a) * length, tail.y + Math.sin(a) * length], 5, `${skin[0]}b0`);
+  }
+
+  // side fins
+  for (const [k, scale] of [[3, 1.15], [6, 0.65]]) {
+    for (const side of [-1, 1]) {
+      const p = spine[k];
+      const a = p.angle + side * (2.1 + Math.sin(time * 3 + phase) * 0.18);
+      ellipse(p.x + Math.cos(a) * size * 1.15, p.y + Math.sin(a) * size * 1.15, size * scale * 0.85, size * scale * 0.36, a, `${skin[1]}99`);
+    }
+  }
+
+  // body, patches, back line
+  const widths = [0.66, 0.9, 1.02, 1.05, 1, 0.9, 0.78, 0.65, 0.52, 0.4, 0.3];
+  for (let k = last; k >= 0; k--) {
+    const r = size * widths[k];
+    const p = spine[k];
+    blob(p.x, p.y, r, skin[0]);
+    orient(p.x, p.y, r + 2, p.angle);
+  }
+  for (const [k, offset, scale] of [[1, 0.2, 0.6], [3, -0.35, 0.75], [4, 0.3, 0.55], [6, 0, 0.5], [8, 0.2, 0.3]]) {
+    const p = spine[k];
+    ellipse(p.x - Math.sin(p.angle) * offset * size, p.y + Math.cos(p.angle) * offset * size, size * scale, size * scale * 0.72, p.angle + offset, skin[1]);
+  }
+  for (let k = 2; k < 8; k++) {
+    curve([spine[k].x, spine[k].y, spine[k].x, spine[k].y, spine[k + 1].x, spine[k + 1].y], 3, 'rgba(255,250,225,.45)');
+  }
+
+  // eyes and barbels
+  const head = spine[0];
+  for (const side of [-1, 1]) {
+    blob(head.x + Math.cos(head.angle + side * 1.1) * size * 0.55, head.y + Math.sin(head.angle + side * 1.1) * size * 0.55, 3, '#14100c');
+    const a = head.angle + side * 0.55;
+    curve([head.x + Math.cos(a) * size * 0.6, head.y + Math.sin(a) * size * 0.6,
+      head.x + Math.cos(a) * size * 1.3, head.y + Math.sin(a) * size * 1.3,
+      head.x + Math.cos(a + side * 0.6) * size * 1.5, head.y + Math.sin(a + side * 0.6) * size * 1.5], 3, skin[0]);
+  }
+}

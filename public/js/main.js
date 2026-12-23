@@ -1,0 +1,19 @@
+import { createPond } from './pond/pond.js';
+import { createNavigation } from './navigation.js';
+import { createNetwork } from './homelab/network.js';
+
+const network = createNetwork(document.getElementById('net'));
+let current = null;
+let pond;
+
+const navigation = createNavigation({
+  onChange(id) {
+    current = id;
+    pond.showSection(id);
+    if (id === 'homelab') requestAnimationFrame(network.paint);
+  },
+});
+pond = createPond(document.getElementById('c'), { onLayout: navigation.placePads });
+pond.start();
+
+addEventListener('resize', () => { if (current === 'homelab') network.paint(); });

@@ -1,0 +1,34 @@
+/* page, start view and controls */
+:root {
+  --text: #e9efd9;
+  --accent: #ffcf8a;
+  --link: #c4e585;
+  --content: 1120px; /* keep in sync with js/config.js */
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0d211d; color: var(--text); font: 14px/1.75 var(--mono); }
+button { font-family: var(--mono); cursor: pointer; }
+[hidden] { display: none !important; }
+#c { position: fixed; left: 0; top: 0; touch-action: manipulation; }
+
+header { position: fixed; left: 0; right: 0; top: 118px; padding: 0 22px; pointer-events: none; text-shadow: 0 0 6px #04100d, 0 0 2px #04100d; }
+header p { margin: 0; font-size: 13px; }
+h1, h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.pad { position: fixed; display: flex; align-items: flex-end; justify-content: center; transform: translateX(-50%); border: 0; background: none; padding: 0; color: var(--text); font-size: 14px; letter-spacing: .08em; text-shadow: 0 0 5px #04100d, 0 0 3px #04100d, 0 0 2px #04100d; }
+.pad:focus-visible { outline: 1px dashed var(--accent); }
+body.reading header, body.reading nav { display: none; }
+
+.x { position: fixed; left: 12px; top: 8px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); font-size: 14px; }
+
+#tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 2px; padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); background: #06150f; }
+#tabs button { flex: 1; max-width: 110px; min-height: 44px; padding: 0; border: 0; border-top: 2px solid transparent; background: none; color: #e9efd9a8; font-size: 13px; }
+#tabs button[aria-current='true'] { color: var(--accent); border-top-color: var(--accent); }
+
+.noscript { position: fixed; inset: auto 22px 22px; }
+.message { display: grid; place-content: center; min-height: 100%; padding: 22px; text-align: center; }
+a { color: var(--link); text-underline-offset: 4px; }
+
+.credit { position: fixed; left: 12px; bottom: calc(8px + env(safe-area-inset-bottom)); margin: 0; font-size: 11px; color: #e9efd9a8; pointer-events: none; text-shadow: 0 0 5px #04100d, 0 0 3px #04100d; }
+/* on narrow screens the tabs use the whole bottom edge */
+@media (max-width: 899px) { body.reading .credit { display: none; } }

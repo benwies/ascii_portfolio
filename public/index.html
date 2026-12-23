@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>0xbene | Benedikt Wiesner</title>
+  <meta name="description" content="Benedikt Wiesner: blue team, Linux and networks. Homelab, skills and certificates.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d211d">
+  <link rel="canonical" href="https://0xbene.dev/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/ibm-plex-mono-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/sections.css">
+  <link rel="stylesheet" href="/css/homelab.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <canvas id="c" aria-label="A koi pond painted in characters"></canvas>
+  <header>
+    <h1>0xbene</h1>
+    <p>Benedikt Wiesner, Munich<br>blue team, linux, networks</p>
+  </header>
+  <nav id="nav" aria-label="Sections"></nav>
+  <noscript><p class="noscript">This pond needs JavaScript. Find me on <a rel="noopener noreferrer" href="https://github.com/benwies">GitHub</a>.</p></noscript>
+  <main>
+  <section id="about" hidden aria-label="about">
+    <h2>about</h2>
+    <p class="lead">IT apprentice in application development at Brainlab, focused on defensive security.</p>
+    <ul>
+      <li><div><strong>Day to day</strong><span>C#, Python and containers in a medical tech environment.</span></div></li>
+      <li><div><strong>Learning</strong><span>PNPT passed, so I know how attackers think. Next up is BTL1 on the defensive side.</span></div></li>
+      <li><div><strong>So far</strong><span>SIEM, incident response, vulnerability management and network security.</span></div></li>
+      <li><div><strong>Say hi</strong><span>Happy to connect with people in blue team, SOC or IT security.</span></div></li>
+    </ul>
+  </section>
+  <section id="homelab" hidden aria-label="homelab">
+    <h2>homelab</h2>
+    <p class="lead">My own segmented network. Tap a leaf.</p>
+    <div id="net"><canvas id="nc" aria-hidden="true"></canvas><div class="say" aria-live="polite" hidden></div></div>
+    <h3>Monitoring</h3>
+    <p>Wazuh collects agents and Suricata alerts and notifies me in Slack.</p>
+    <h3>Built my own way</h3>
+    <ul>
+      <li><div><strong>Every VPN connection pings me</strong><span>WireGuard does not announce who connects. A small script watches the active peers and a custom Wazuh rule turns every change into a Slack message.</span></div></li>
+      <li><div><strong>A block that really blocks</strong><span>Wazuh reported an active response, but the access point had no iptables to run it. I found that by attacking it myself, fixed it and tested the ban again.</span></div></li>
+      <li><div><strong>Two WiFis, one antenna</strong><span>My Pi sends a private and a guest network, each tagged into its own VLAN over a trunk port.</span></div></li>
+    </ul><h3>What I learned</h3>
+    <ul>
+      <li><div><strong>First match wins</strong><span>My block rule also cut the lab off from DNS. The exception has to sit above it.</span></div></li>
+      <li><div><strong>A rule is a claim until tested</strong><span>I check isolation from inside each network, not just in the firewall view.</span></div></li>
+      <li><div><strong>Detect before you block</strong><span>Suricata stays in IDS mode on purpose. A false positive in blocking mode can take the whole network down.</span></div></li>
+    </ul>
+  </section>
+  <section id="skills" hidden aria-label="skills">
+    <h2>skills</h2>
+    <ul>
+      <li><div><strong>Programming</strong><span>Java, Python, C#, SQL, bash, ksh</span></div></li>
+      <li><div><strong>Defense</strong><span>SIEM, log analysis, incident response, vulnerability management, IDS/IPS, hardening, NIST CSF</span></div></li>
+      <li><div><strong>Offense</strong><span>Recon, OSINT, enumeration, Active Directory attacks, exploitation basics, pentest reports</span></div></li>
+      <li><div><strong>Networking</strong><span>TCP/IP, VLANs, DNS, DHCP, routing, switching, traffic analysis</span></div></li>
+      <li><div><strong>Containers</strong><span>Docker, Docker Compose, Kubernetes</span></div></li>
+      <li><div><strong>Tools</strong><span>Splunk, Wireshark, Nmap, tcpdump, Suricata, Metasploit, Burp Suite, Git, Linux, Proxmox</span></div></li>
+    </ul>
+  </section>
+  <section id="certs" hidden aria-label="certificates">
+    <h2>certificates</h2>
+    <ul>
+      <li><a rel="noopener noreferrer" href="https://www.coursera.org/account/accomplishments/professional-cert/certificate/EHY3QUAFLZ4P"><strong>Google Cybersecurity Certificate</strong><span>Completed</span><em>open ↗</em></a></li>
+      <li><a rel="noopener noreferrer" href="https://certifications.tcm-sec.com/pnpt/"><strong>PNPT, TCM Security</strong><span>Completed</span><em>open ↗</em></a></li>
+      <li><div><strong>Blue Team Level 1 (BTL1)</strong><span>Next goal</span></div></li>
+    </ul>
+  </section>
+  <section id="contact" hidden aria-label="contact">
+    <h2>contact</h2>
+    <ul>
+      <li><a rel="noopener noreferrer" href="https://linkedin.com/in/benedikt-wiesner"><strong>LinkedIn</strong><span>benedikt-wiesner</span><em>open ↗</em></a></li>
+      <li><a rel="noopener noreferrer" href="https://github.com/benwies"><strong>GitHub</strong><span>benwies</span><em>open ↗</em></a></li>
+    </ul>
+  </section>
+  </main>
+  <button class="x" type="button" hidden>← pond</button>
+  <div id="tabs" hidden></div>
+  <p class="credit">made with Claude</p>
+</body>
+</html>
