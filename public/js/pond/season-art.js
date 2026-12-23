@@ -27,31 +27,35 @@ export function snowCap(x, y, r) {
   }
 }
 
-/** The moon as the water shows it: cut into strips that sway, trailing off downwards. */
+const MOON = 104; // width and height of the moon's own canvas, glow included
+let moon = null;
+
+/** Glow, disc and the shaded side of a crescent, painted once. */
+function moonPicture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = MOON;
+  const g = canvas.getContext('2d');
+  const c = MOON / 2;
+  for (const [dx, dy, r, color] of [[0, 0, 50, 'rgba(190,215,255,.12)'], [0, 0, 34, 'rgba(210,230,255,.2)'], [0, 0, 22, 'rgba(255,250,220,.95)'], [9, -5, 17, 'rgba(120,140,190,.75)']]) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(c + dx, c + dy, r, 0, TAU);
+    g.fill();
+  }
+  return canvas;
+}
+
+/** It lies on the water, so every strip of it sways a little differently. */
 function paintMoon(x, y) {
   const { g, time } = stage;
-  const sway = (row) => Math.sin(time * 1.1 + row * 0.9) * (row > 3 ? 7 : 3.5);
-  const strip = (from, to, top, color) => {
-    const left = Math.round(from / CELL) * CELL;
-    g.fillStyle = color;
-    g.fillRect(left, top, Math.round((to - from) / CELL) * CELL, CELL);
-  };
-  blob(x, y, 34, 'rgba(190,215,255,.09)');
-  const top = Math.round(y / CELL) * CELL;
-  // the crescent: a disc with a second disc taken out of its upper right
-  for (let row = -4; row <= 4; row++) {
-    const dy = row * CELL;
-    const half = Math.sqrt(22 * 22 - dy * dy);
-    const bite = 17 * 17 - (dy + 5) ** 2;
-    const end = bite > 0 ? Math.min(half, 10 - Math.sqrt(bite)) : half;
-    const shift = x + sway(row);
-    if (end > -half) strip(shift - half, shift + end, top + dy, `rgba(255,250,220,${row % 3 === 2 ? 0.45 : 0.95})`);
+  moon ??= moonPicture();
+  const left = x - MOON / 2;
+  const top = y - MOON / 2;
+  for (let dy = 0; dy < MOON; dy += CELL) {
+    const sway = Math.sin(time * 2.1 + dy * 0.11) * 6 + Math.sin(time * 3.4 + dy * 0.29) * 2.5;
+    const height = Math.min(CELL, MOON - dy);
+    g.drawImage(moon, 0, dy, MOON, height, left + sway, top + dy, MOON, height);
   }
-  // broken light further down, narrower and fainter the further it gets
-  [30, 22, 26, 14].forEach((long, i) => {
-    const shift = x + sway(i + 5) + (i % 2 ? 6 : -5);
-    strip(shift - long / 2, shift + long / 2, top + (6 + i * 2) * CELL, `rgba(235,240,225,${0.55 - i * 0.1})`);
-  });
 }
 
 /** Darkens the whole picture and puts the moon and some stars on the water. */
