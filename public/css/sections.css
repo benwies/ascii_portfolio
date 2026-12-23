@@ -18,6 +18,8 @@ li > div, li > a { display: block; padding: 13px 0; color: inherit; text-decorat
 li strong { display: block; color: var(--accent); }
 li span { display: block; }
 li em { display: block; margin-top: 2px; font-style: normal; color: var(--link); }
+li em.state { display: inline-block; margin-right: 14px; color: #e9efd9a8; }
+li em.state + em { display: inline-block; }
 
 @media (min-width: 900px) {
   .x { left: max(12px, calc((100% - var(--content)) / 2 - 10px)); }
