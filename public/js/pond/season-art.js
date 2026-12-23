@@ -4,13 +4,16 @@ import { stage, blob } from './stage.js';
 
 const SNOW = 'rgba(238,247,255,.93)';
 
+/** Phones stay free of ice, upright or sideways. */
+export const hasIce = () => Math.min(stage.width, stage.height) >= 500;
+
 /** Cold water with a few thin floes, painted into the still backdrop. */
 export function paintIce(g) {
   const { width: W, height: H, cols, rows } = stage;
   g.fillStyle = 'rgba(160,195,235,.26)';
   g.fillRect(0, 0, cols * CELL, rows * CELL);
   const floes = [[0.08, 0.3], [0.92, 0.44], [0.55, 0.16], [0.14, 0.78], [0.5, 0.66], [0.86, 0.84], [0.42, 0.97], [0.02, 0.62]];
-  floes.forEach(([x, y], i) => {
+  if (hasIce()) floes.forEach(([x, y], i) => {
     g.fillStyle = 'rgba(215,235,255,.3)';
     g.beginPath();
     g.ellipse(x * W, y * H, 26 + (i % 3) * 16, 11 + (i % 2) * 7, (i % 5) * 0.3 - 0.6, 0, TAU);
@@ -94,7 +97,7 @@ const LARGE_ICE = {
 
 function sheet() {
   const { width: W, height: H } = stage;
-  // phones and small windows keep the small corner, which leaves the lily pads free
+  // small windows keep the small corner, which leaves the lily pads free
   const shape = W >= WIDE ? LARGE_ICE : SMALL_ICE;
   const [sx, sy] = shape.size ?? (W < 700 ? [0.6, 0.25] : [0.29, 0.34]);
   const width = sx * W;
@@ -114,7 +117,7 @@ function inside(corners, x, y) {
 }
 
 /** Whatever is under the ice can be seen, but not touched or fed. */
-export const underIce = (x, y) => stage.winter && inside(sheet().corners, x, y);
+export const underIce = (x, y) => stage.winter && hasIce() && inside(sheet().corners, x, y);
 
 /** A see-through sheet of ice, so the fish show faintly as they pass below. */
 export function paintSheet() {

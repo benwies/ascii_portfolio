@@ -7,7 +7,7 @@ import { createFish, swim, touches, startle, flee } from './fish.js';
 import { createCat, moveCat, touchesCat, petCat, snoreSpot } from './cat.js';
 import { paintBackdrop, drawScene } from './scene.js';
 import { createFly, pokeFly, moveFly } from './dragonfly.js';
-import { underIce, iceSpot } from './season-art.js';
+import { underIce, iceSpot, hasIce } from './season-art.js';
 import { paintSplash, SPLASH_SECONDS } from './splash.js';
 import { createTitle } from './title.js';
 
@@ -73,7 +73,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
       else busy = true;
     }
     nextVisit -= dt;
-    if (!stage.winter || busy || nextVisit > 0) return;
+    if (!stage.winter || !hasIce() || busy || nextVisit > 0) return;
     nextVisit = 6;
     const spot = iceSpot();
     const far = (fish) => Math.hypot(spot.x - fish.body[0].x, spot.y - fish.body[0].y);

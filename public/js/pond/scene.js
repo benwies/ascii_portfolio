@@ -4,7 +4,7 @@ import { stage, blob, ellipse, curve, orient } from './stage.js';
 import { drawFish } from './fish.js';
 import { drawCat, drawCatSigns } from './cat.js';
 import { drawFly } from './dragonfly.js';
-import { paintIce, paintNight, paintSheet, drawFireflies, drawShootingStar } from './season-art.js';
+import { paintIce, paintNight, paintSheet, hasIce, drawFireflies, drawShootingStar } from './season-art.js';
 import { lilyPad, lotus, willow } from './plants.js';
 import { paintBed, buildScenery, drawScenery, makeLayer, stamp } from './scenery.js';
 
@@ -137,7 +137,7 @@ export function drawScene({ fish, pads, rings, food, fly, cat }) {
 
   if (W >= WIDE) drawScenery();
   else willow();
-  if (stage.winter) stamp((ice ||= makeLayer(paintSheet)), 0); // over fish and weeds
+  if (stage.winter && hasIce()) stamp((ice ||= makeLayer(paintSheet)), 0); // over fish and weeds
   drawCat(cat);
 
   drawFly(fly);
