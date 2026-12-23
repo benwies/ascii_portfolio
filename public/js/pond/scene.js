@@ -4,7 +4,7 @@ import { stage, blob, ellipse, curve, orient } from './stage.js';
 import { drawFish } from './fish.js';
 import { drawCat, drawCatSigns } from './cat.js';
 import { drawFly } from './dragonfly.js';
-import { paintIce, paintNight, paintSheet } from './season-art.js';
+import { paintIce, paintNight, paintSheet, drawFireflies } from './season-art.js';
 import { lilyPad, lotus, willow } from './plants.js';
 import { paintBed, buildScenery, drawScenery, makeLayer, stamp } from './scenery.js';
 
@@ -97,8 +97,8 @@ export function drawScene({ fish, pads, rings, food, fly, cat }) {
 
   fish.forEach(drawFish);
 
-  // light travelling from pad to pad
-  for (let i = 1; i < pads.length; i++) {
+  // light travelling from pad to pad, by day
+  for (let i = 1; i < pads.length && !stage.night; i++) {
     const p = pads[i - 1];
     const q = pads[i];
     for (let k = 0; k < 2; k++) {
@@ -141,6 +141,9 @@ export function drawScene({ fish, pads, rings, food, fly, cat }) {
   drawCat(cat);
 
   drawFly(fly);
-  if (stage.night) paintNight();
+  if (stage.night) {
+    paintNight();
+    drawFireflies(pads); // after the darkening, so they shine
+  }
   drawCatSigns(cat);
 }

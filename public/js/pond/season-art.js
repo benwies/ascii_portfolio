@@ -115,3 +115,24 @@ export function iceSpot() {
   const corners = sheetCorners();
   return { x: corners[1][0] * (0.15 + Math.random() * 0.5), y: corners[corners.length - 1][1] * (0.2 + Math.random() * 0.45) };
 }
+
+/** At night the little lights between the lily pads are fireflies. */
+export function drawFireflies(pads) {
+  const { g, time } = stage;
+  for (let i = 1, n = 0; i < pads.length; i++) {
+    const p = pads[i - 1];
+    const q = pads[i];
+    for (let k = 0; k < 2; k++, n++) {
+      // the same way from leaf to leaf, but wandering instead of in a line
+      const u = (time * 0.07 + k / 2 + n * 0.13) % 1;
+      const x = p.x + (q.x - p.x) * u + Math.sin(time * 1.3 + n * 2.1) * 24 + Math.sin(time * 3.1 + n) * 7;
+      const y = p.y + (q.y - p.y) * u + Math.cos(time * 1.7 + n * 1.3) * 20 + Math.cos(time * 2.6 + n) * 6;
+      // each one glows up and fades at its own pace
+      const glow = 0.3 + 0.7 * Math.max(0, Math.sin(time * 1.8 + n * 2.4));
+      blob(x, y, 19, `rgba(190,255,90,${0.2 * glow})`);
+      blob(x, y, 10, `rgba(215,255,110,${0.45 * glow})`);
+      g.fillStyle = `rgba(248,255,170,${0.4 + 0.6 * glow})`;
+      g.fillRect(Math.floor(x / CELL) * CELL, Math.floor(y / CELL) * CELL, CELL, CELL);
+    }
+  }
+}
