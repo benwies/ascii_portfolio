@@ -15,13 +15,39 @@ const random = (n) => {
 let front = null;
 let willows = [];
 
+const TILE = 16;
+
+/** The parts of a layer that hold anything, so empty water is never copied. */
+function usedAreas(g, cols, rows) {
+  const data = g.getImageData(0, 0, cols, rows).data;
+  const areas = [];
+  let [left, top, right, bottom] = [cols, rows, 0, 0];
+  for (let y = 0; y < rows; y += TILE) {
+    let run = null;
+    for (let x = 0; x < cols; x += TILE) {
+      let used = false;
+      for (let j = y; j < Math.min(rows, y + TILE); j++) {
+        for (let i = x; i < Math.min(cols, x + TILE); i++) {
+          if (!data[(j * cols + i) * 4 + 3]) continue;
+          used = true;
+          [left, top, right, bottom] = [Math.min(left, i), Math.min(top, j), Math.max(right, i + 1), Math.max(bottom, j + 1)];
+        }
+      }
+      if (!used) run = null;
+      else if (run) run[2] = Math.min(cols, x + TILE) - run[0];
+      else areas.push((run = [x, y, Math.min(TILE, cols - x), Math.min(TILE, rows - y)]));
+    }
+  }
+  return { areas, box: [left, top, Math.max(1, right - left), Math.max(1, bottom - top)] };
+}
+
 /** Runs the drawing helpers against an own canvas and remembers dash angles. */
-function makeLayer(paint) {
+export function makeLayer(paint) {
   const { cols, rows } = stage;
   const canvas = document.createElement('canvas');
   canvas.width = cols;
   canvas.height = rows;
-  const g = canvas.getContext('2d');
+  const g = canvas.getContext('2d', { willReadFrequently: true });
   g.setTransform(1 / CELL, 0, 0, 1 / CELL, 0, 0);
 
   const main = { g: stage.g, angles: stage.angles };
@@ -33,16 +59,18 @@ function makeLayer(paint) {
 
   return {
     canvas,
+    ...usedAreas(g, cols, rows),
     index: Int32Array.from(cells, ([k]) => k),
     angle: Float32Array.from(cells, ([, angle]) => angle),
   };
 }
 
 /** Puts a layer on the current frame. `lean` shears it, fixed at the top edge. */
-function stamp(layer, lean) {
+export function stamp(layer, lean) {
   const { g, angles, cols } = stage;
   g.setTransform(1, 0, lean, 1, 0, 0);
-  g.drawImage(layer.canvas, 0, 0);
+  // a leaning layer is copied in one piece, otherwise the pieces would show seams
+  for (const [x, y, w, h] of lean ? [layer.box] : layer.areas) g.drawImage(layer.canvas, x, y, w, h, x, y, w, h);
   g.setTransform(1 / CELL, 0, 0, 1 / CELL, 0, 0);
   const { index, angle } = layer;
   for (let n = 0; n < index.length; n++) {

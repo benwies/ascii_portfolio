@@ -1,5 +1,5 @@
 /** The animated background: state, input and the frame loop. */
-import { CELL, FONT, FRAME_MS, GPU_FRAME_MS, WIDE_FRAME_MS, PADS, PADS_WIDE, WIDE } from '../config.js';
+import { CELL, FONT, FRAME_MS, GPU_FRAME_MS, GPU_SLOW_FRAME_MS, WIDE_FRAME_MS, PADS, PADS_WIDE, WIDE } from '../config.js';
 import { createDotCanvas } from './dots.js';
 import { createGpuDots } from './gpu.js';
 import { stage, resizeStage } from './stage.js';
@@ -20,6 +20,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
   let section = null; // id of the open section
   let dirty = true;
   let last = 0;
+  let cost = 8; // milliseconds one picture takes, averaged
   let splash = reducedMotion ? null : 0; // seconds since the page opened
   const title = createTitle(titleCanvas);
   const paintTitle = () => title(section, stage.width, cellPixels());
@@ -63,11 +64,11 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     }
   }
 
-  /** The usual frame rate, a bit smoother while something is fleeing. */
+  /** As smooth as the machine can do without keeping its processor busy. */
   function frameGap() {
-    if (gpu) return GPU_FRAME_MS;
-    if (state.fly.panic || state.fish.some((fish) => fish.scared)) return 40;
-    return stage.width >= WIDE ? WIDE_FRAME_MS : FRAME_MS;
+    if (gpu) return cost < 8 ? GPU_FRAME_MS : GPU_SLOW_FRAME_MS;
+    const slowest = state.fly.panic || state.fish.some((fish) => fish.scared) ? 40 : stage.width >= WIDE ? WIDE_FRAME_MS : FRAME_MS;
+    return Math.min(slowest, Math.max(32, cost * 8));
   }
 
   function frame(now) {
@@ -76,7 +77,9 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     if (document.hidden || (!dirty && (section || (splash === null && now - last < frameGap())))) return;
     const dt = Math.max(0, Math.min(0.07, (now - last) / 1000));
     last = now;
+    const start = performance.now();
     render(dt);
+    cost += (performance.now() - start - cost) * 0.05;
   }
 
   function endSplash() {

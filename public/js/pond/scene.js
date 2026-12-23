@@ -4,9 +4,10 @@ import { stage, blob, ellipse, curve, orient } from './stage.js';
 import { drawFish } from './fish.js';
 import { drawCat } from './cat.js';
 import { lilyPad, lotus, willow } from './plants.js';
-import { paintBed, buildScenery, drawScenery } from './scenery.js';
+import { paintBed, buildScenery, drawScenery, makeLayer, stamp } from './scenery.js';
 
 const backdrop = document.createElement('canvas');
+let leaves = null; // all lily pads, painted once while none is pressed
 const DEEP_FISH = [
   { speed: 0.14, phase: 0, radius: 0.3, y: 0.4 },
   { speed: -0.11, phase: 2, radius: 0.34, y: 0.68 },
@@ -18,7 +19,8 @@ export function paintBackdrop() {
   const { width: W, height: H, cols, rows } = stage;
   backdrop.width = cols;
   backdrop.height = rows;
-  const b = backdrop.getContext('2d');
+  const b = backdrop.getContext('2d', { willReadFrequently: true });
+  leaves = null;
   b.setTransform(1 / CELL, 0, 0, 1 / CELL, 0, 0);
 
   const water = b.createLinearGradient(0, 0, W * 0.4, H);
@@ -69,6 +71,17 @@ function placeDragonfly(fly) {
   fly.y = y + (H * (0.45 + 0.34 * Math.sin(t * 4.3 + 4)) + Math.cos(t * 11) * 22 - y) * mix;
 }
 
+function paintLeaves(pads) {
+  const { width: W, height: H } = stage;
+  const R = pads[0].r;
+  lilyPad(W, H * 0.27, R * 0.8, 2.6, true);
+  lilyPad(W * -0.02, H * 0.47, R * 0.9, 0.2, true);
+  lilyPad(W * 0.98, H * 0.9, R, 3.6, true);
+  lilyPad(W * 0.8, H * 0.95, R * 0.55, 4.4, true);
+  lilyPad(W * 0.05, H * 0.94, R * 0.6, 5.2, true);
+  pads.forEach((pad, i) => lilyPad(pad.x, pad.y, pad.r, i % 2 ? 0.55 : 2, false, pad.pressed));
+}
+
 export function drawScene({ fish, pads, rings, food, fly, cat }) {
   const { g, width: W, height: H, cols, rows, time } = stage;
   g.drawImage(backdrop, 0, 0, cols * CELL, rows * CELL);
@@ -115,12 +128,11 @@ export function drawScene({ fish, pads, rings, food, fly, cat }) {
   for (const piece of food) blob(piece.x, piece.y, 5, '#ffcf6b');
 
   const R = pads[0].r;
-  lilyPad(W, H * 0.27, R * 0.8, 2.6, true);
-  lilyPad(W * -0.02, H * 0.47, R * 0.9, 0.2, true);
-  lilyPad(W * 0.98, H * 0.9, R, 3.6, true);
-  lilyPad(W * 0.8, H * 0.95, R * 0.55, 4.4, true);
-  lilyPad(W * 0.05, H * 0.94, R * 0.6, 5.2, true);
-  pads.forEach((pad, i) => lilyPad(pad.x, pad.y, pad.r, i % 2 ? 0.55 : 2, false, pad.pressed));
+  if (pads.some((pad) => pad.pressed)) paintLeaves(pads);
+  else {
+    if (leaves?.pads !== pads) leaves = { pads, ...makeLayer(() => paintLeaves(pads)) };
+    stamp(leaves, 0);
+  }
   lotus(W * 0.9, H * 0.34, R * 0.55, '#d8687f', '#f2a4ae');
   lotus(W * 0.08, H * 0.7, R * 0.5, '#d8687f', '#f2a4ae');
   lotus(W * 0.93, H * 0.58, R * 0.36, '#e9d9c4', '#fff4e2');
