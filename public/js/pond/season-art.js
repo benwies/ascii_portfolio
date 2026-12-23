@@ -27,6 +27,33 @@ export function snowCap(x, y, r) {
   }
 }
 
+/** The moon as the water shows it: cut into strips that sway, trailing off downwards. */
+function paintMoon(x, y) {
+  const { g, time } = stage;
+  const sway = (row) => Math.sin(time * 1.1 + row * 0.9) * (row > 3 ? 7 : 3.5);
+  const strip = (from, to, top, color) => {
+    const left = Math.round(from / CELL) * CELL;
+    g.fillStyle = color;
+    g.fillRect(left, top, Math.round((to - from) / CELL) * CELL, CELL);
+  };
+  blob(x, y, 34, 'rgba(190,215,255,.09)');
+  const top = Math.round(y / CELL) * CELL;
+  // the crescent: a disc with a second disc taken out of its upper right
+  for (let row = -4; row <= 4; row++) {
+    const dy = row * CELL;
+    const half = Math.sqrt(22 * 22 - dy * dy);
+    const bite = 17 * 17 - (dy + 5) ** 2;
+    const end = bite > 0 ? Math.min(half, 10 - Math.sqrt(bite)) : half;
+    const shift = x + sway(row);
+    if (end > -half) strip(shift - half, shift + end, top + dy, `rgba(255,250,220,${row % 3 === 2 ? 0.45 : 0.95})`);
+  }
+  // broken light further down, narrower and fainter the further it gets
+  [30, 22, 26, 14].forEach((long, i) => {
+    const shift = x + sway(i + 5) + (i % 2 ? 6 : -5);
+    strip(shift - long / 2, shift + long / 2, top + (6 + i * 2) * CELL, `rgba(235,240,225,${0.55 - i * 0.1})`);
+  });
+}
+
 /** Darkens the whole picture and puts the moon and some stars on the water. */
 export function paintNight() {
   const { g, width: W, height: H, cols, rows } = stage;
@@ -35,10 +62,7 @@ export function paintNight() {
   // on phones the title fills the top, so the moon sits below it on the left
   const x = W < 700 ? W * 0.17 : W * 0.6;
   const y = W < 700 ? H * 0.245 : H * 0.13;
-  blob(x, y, 40, 'rgba(190,215,255,.12)');
-  blob(x, y, 27, 'rgba(210,230,255,.2)');
-  blob(x, y, 17, 'rgba(255,250,220,.95)');
-  blob(x + 7, y - 4, 13, 'rgba(120,140,190,.75)'); // the shaded side of a crescent
+  paintMoon(x, y);
   for (let i = 0; i < 26; i++) {
     blob(W * ((i * 0.553 + 0.07) % 1), H * ((i * 0.347 + 0.02) % 1), 2.6, 'rgba(215,230,255,.7)');
   }
