@@ -15,5 +15,5 @@ export const NODES = [
   { name: 'tor', x: 0.85, y: 432, r: 21, notch: 3.4, text: 'Its own network with its own rules.' },
   { name: 'wlan', x: 0.68, y: 492, r: 27, notch: 0.9, text: 'My own WiFi in its own VLAN.' },
   { name: 'guest', x: 0.33, y: 512, r: 21, notch: 2.9, text: 'A second SSID for visitors. Internet only, nothing inside.' },
-  { name: 'raspberry pi 4', x: 0.47, y: 392, r: 31, label: 1, offset: 36, notch: 5.9, text: 'A self built access point running hostapd, watched by a Wazuh agent. It serves both WiFi networks.' },
+  { name: 'raspberry pi 4', x: 0.47, y: 392, r: 31, notch: 5.9, text: 'A self built access point running hostapd, watched by a Wazuh agent. It serves both WiFi networks.' },
 ];

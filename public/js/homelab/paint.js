@@ -1,9 +1,27 @@
-/** Paints the network diagram with the same dots as the pond. */
+/** Paints the network diagram: leaves as dots like the pond, the lines between them finer. */
 import { CELL, TAU } from '../config.js';
 import { NODES } from './data.js';
 
 const STEM = '#5f8a50';
-const UPLINK = '#c9a85a';
+
+// each level has its own colour, so it is plain what hangs on what
+const UPLINK = '#e8c872';
+const SWITCHED = '#9fd286';
+const WIFI = '#8ad3cc';
+const PICKED = '#fff1b8';
+
+/** Parent, child, the point the line bends towards, and its colour. */
+const CABLES = [
+  ['internet', 'firewall', 0.36, 88, UPLINK],
+  ['firewall', 'switch', 0.63, 196, UPLINK],
+  ['switch', 'admin', 0.3, 292, SWITCHED],
+  ['switch', 'lab', 0.66, 232, SWITCHED],
+  ['switch', 'main', 0.27, 300, SWITCHED],
+  ['switch', 'raspberry pi 4', 0.47, 300, SWITCHED],
+  ['switch', 'tor', 0.6, 380, SWITCHED],
+  ['raspberry pi 4', 'wlan', 0.67, 412, WIFI],
+  ['raspberry pi 4', 'guest', 0.33, 432, WIFI],
+];
 
 export function paintDiagram(q, width, height, selected) {
   const X = (share) => share * width;
@@ -25,15 +43,6 @@ export function paintDiagram(q, width, height, selected) {
 
   q.fillStyle = '#123229';
   q.fillRect(0, 0, width, height);
-
-  // connections
-  stem(X(0.43), 38, X(0.36), 88, X(0.56), 132, 7, UPLINK);
-  stem(X(0.56), 132, X(0.63), 196, X(0.4), 238, 7, UPLINK);
-  for (const [cx, cy, x, y, lineWidth] of [[0.27, 250, 0.14, 312, 5], [0.6, 246, 0.77, 308, 8], [0.17, 290, 0.25, 416, 6], [0.52, 372, 0.85, 432, 4], [0.37, 300, 0.47, 392, 6]]) {
-    stem(X(0.4), 238, X(cx), cy, X(x), y, lineWidth, STEM);
-  }
-  stem(X(0.47), 392, X(0.66), 420, X(0.68), 492, 5, STEM);
-  stem(X(0.47), 392, X(0.33), 440, X(0.33), 512, 4, STEM);
 
   // nodes: the internet is water rings, everything else a lily pad
   for (const node of NODES) {
@@ -66,7 +75,7 @@ export function paintDiagram(q, width, height, selected) {
     q.fillStyle = '#24503a';
     pad(X(x), y, r, k * 1.7, 0.3);
   });
-  for (const [share, y, r] of [[0.91, 296, 11], [0.34, 398, 8]]) {
+  for (const [share, y, r] of [[0.91, 296, 11], [0.1, 486, 8]]) {
     const x = X(share);
     for (let k = 0; k < 7; k++) {
       const a = (k * TAU) / 7;
@@ -77,4 +86,38 @@ export function paintDiagram(q, width, height, selected) {
     q.arc(x, y, 3, 0, TAU);
     q.fill();
   }
+}
+
+/**
+ * The connections, drawn at full resolution so the curves stay smooth: short
+ * strokes like the ones the pond is made of, ending just before each leaf.
+ */
+export function paintWires(w, width, selected) {
+  const byName = new Map(NODES.map((node) => [node.name, node]));
+  w.lineCap = 'round';
+  for (const [from, to, bendX, bendY, color] of CABLES) {
+    const a = byName.get(from);
+    const b = byName.get(to);
+    const picked = to === selected || from === selected;
+    w.beginPath();
+    w.moveTo(a.x * width, a.y);
+    w.quadraticCurveTo(bendX * width, bendY, b.x * width, b.y);
+    w.strokeStyle = picked ? PICKED : color;
+    w.setLineDash([]);
+    w.globalAlpha = picked ? 0.3 : 0.14; // a soft glow underneath
+    w.lineWidth = 11;
+    w.stroke();
+    w.globalAlpha = 1;
+    w.setLineDash([4, 7]);
+    w.lineWidth = 3;
+    w.stroke();
+  }
+  // clear a little water around every leaf, so no line runs into one
+  w.globalCompositeOperation = 'destination-out';
+  for (const { x, y, r } of NODES) {
+    w.beginPath();
+    w.arc(x * width, y, r + 6, 0, TAU);
+    w.fill();
+  }
+  w.globalCompositeOperation = 'source-over';
 }

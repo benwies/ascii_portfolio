@@ -1,7 +1,7 @@
 /**
  * Night and winter. Both follow the clock and calendar of the visitor's own
- * time zone, until one of the two small buttons is tapped. A reload goes back
- * to automatic.
+ * time zone, until one of the two small buttons is tapped. The browser keeps
+ * that choice. Switching back to what the clock says makes it automatic again.
  */
 
 /** Rough sunrise and sunset in central Europe, local hours, January first. */
@@ -18,9 +18,29 @@ const isNight = (now) => {
 
 const isWinter = (now) => [11, 0, 1].includes(now.getMonth()); // December to February
 
+const KEY = 'pond-look';
+const rules = { night: isNight, winter: isWinter };
+
+// storage can be blocked or hold something else, then everything stays automatic
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    return Object.fromEntries(Object.keys(rules).filter((name) => typeof saved?.[name] === 'boolean').map((name) => [name, saved[name]]));
+  } catch {
+    return {};
+  }
+}
+
+function save(chosen) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(chosen));
+  } catch {
+    // private windows may refuse, the choice then lasts until reload
+  }
+}
+
 export function createSeason(box, onChange) {
-  const chosen = {}; // what the visitor switched by hand
-  const rules = { night: isNight, winter: isWinter };
+  const chosen = load(); // what the visitor switched by hand
 
   function apply() {
     const now = new Date();
@@ -36,7 +56,11 @@ export function createSeason(box, onChange) {
   box.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
-    chosen[button.dataset.t] = button.getAttribute('aria-pressed') !== 'true';
+    const name = button.dataset.t;
+    const wanted = button.getAttribute('aria-pressed') !== 'true';
+    if (wanted === rules[name](new Date())) delete chosen[name];
+    else chosen[name] = wanted;
+    save(chosen);
     apply();
   });
   setInterval(apply, 60_000);

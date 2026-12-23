@@ -2,7 +2,7 @@
 import { CELL } from '../config.js';
 import { createDotCanvas } from '../pond/dots.js';
 import { NODES } from './data.js';
-import { paintDiagram } from './paint.js';
+import { paintDiagram, paintWires } from './paint.js';
 
 const element = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -18,6 +18,9 @@ export function createNetwork(container) {
   const source = document.createElement('canvas');
   const q = source.getContext('2d', { willReadFrequently: true });
   const labels = new Map();
+  const wires = element('canvas', 'wires');
+  wires.setAttribute('aria-hidden', 'true');
+  canvas.after(wires);
   let selected = '';
 
   function paint() {
@@ -32,6 +35,13 @@ export function createNetwork(container) {
     paintDiagram(q, width, height, selected);
     output.resize(cols, rows, px);
     output.draw(q, (i, j) => Math.sin(i * 0.2) * Math.cos(j * 0.15) * 0.35);
+    const sharp = Math.min(devicePixelRatio || 1, 2);
+    wires.width = width * sharp;
+    wires.height = height * sharp;
+    Object.assign(wires.style, { width: `${width}px`, height: `${height}px` });
+    const w = wires.getContext('2d');
+    w.scale(sharp, sharp);
+    paintWires(w, width, selected);
   }
 
   function select(node) {

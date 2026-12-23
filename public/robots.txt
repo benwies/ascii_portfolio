@@ -2,3 +2,4 @@
 #        ><>    nothing to hide down here
 User-agent: *
 Allow: /
+Sitemap: https://0xbene.dev/sitemap.xml

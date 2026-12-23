@@ -1,6 +1,7 @@
 /* network diagram */
 #net { position: relative; height: 575px; margin: 0 -10px; }
-#nc { position: absolute; left: 0; top: 0; -webkit-mask-image: linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000); mask-image: linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000); }
+#nc, .wires { position: absolute; left: 0; top: 0; -webkit-mask-image: linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000); mask-image: linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000); }
+.wires { pointer-events: none; }
 .hit { position: absolute; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: none; padding: 0; }
 .nl { position: absolute; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 72px; transform: translateX(-50%); border: 0; background: none; padding: 0; color: var(--text); font-size: 14px; letter-spacing: .06em; white-space: nowrap; text-shadow: 0 0 5px #04100d, 0 0 3px #04100d; }
 .nl.right { transform: none; justify-content: center; align-items: flex-start; }
