@@ -14,6 +14,7 @@ export const SCARED_SECONDS = 2;
 // poke one fish again and again and it gets cross: faster, and gone for longer
 const ANGRY_SECONDS = 5;
 const POKES_UNTIL_ANGRY = 4;
+const CHASED_SECONDS = 3; // after a swipe of the cat's paw
 const POKE_MEMORY = 10; // seconds after which a fish forgets the last poke
 const random = (a, b) => a + Math.random() * (b - a);
 
@@ -51,6 +52,7 @@ export function touches(fish, x, y) {
 export function startle(fish, x, y) {
   const head = fish.body[0];
   fish.heading = Math.atan2(head.y - y, head.x - x);
+  fish.chased = false;
   if (!fish.angry) {
     fish.pokes = stage.time - fish.pokedAt < POKE_MEMORY ? fish.pokes + 1 : 1;
     fish.pokedAt = stage.time;
@@ -60,12 +62,13 @@ export function startle(fish, x, y) {
   fish.scared = fish.flight;
 }
 
-/** A short dash away from the point, without making the fish any crosser. */
+/** A long, fast dash away from the point, without making the fish any crosser. */
 export function flee(fish, x, y) {
   const head = fish.body[0];
   fish.heading = Math.atan2(head.y - y, head.x - x);
   fish.angry = false;
-  fish.flight = SCARED_SECONDS * 0.7;
+  fish.chased = true;
+  fish.flight = CHASED_SECONDS;
   fish.scared = fish.flight;
 }
 
@@ -93,9 +96,12 @@ export function swim(fish, dt, food, onEat) {
 
   fish.scared = Math.max(0, fish.scared - dt);
   if (!fish.scared && fish.angry) Object.assign(fish, { angry: false, pokes: 0 });
+  if (!fish.scared) fish.chased = false;
   // a startled fish starts very fast and calms down again, an angry one keeps it up
   const left = fish.scared / fish.flight;
-  const boost = fish.angry ? 4.5 + 7 * left : 1 + 7 * left ** 2;
+  let boost = 1 + 7 * left ** 2;
+  if (fish.angry) boost = 4.5 + 7 * left;
+  else if (fish.chased) boost = 1 + 9 * left ** 1.3;
   const speed = fish.speed * (fish.scared ? boost : target ? 2.1 : 1);
   head.x += Math.cos(fish.heading) * speed * dt;
   head.y += Math.sin(fish.heading) * speed * dt;
