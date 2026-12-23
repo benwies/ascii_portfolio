@@ -25,6 +25,10 @@ Opening `index.html` directly does not work, browsers block modules on `file://`
       js/main.js          wiring
       js/config.js        shared constants and lily pad positions
       js/navigation.js    sections, tabs, keyboard
+      js/season.js        night and winter, automatic or by switch
+      js/label.js         pixel names under the lily pads
+      js/postcard.js      the floating card of a friend's site
+      js/404.js           the sleeping cat on wrong addresses
       js/pond/            dot renderer, fish, plants, scene, frame loop
       js/homelab/         node texts, painting, interaction
       fonts/              IBM Plex Mono (OFL), self hosted

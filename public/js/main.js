@@ -26,7 +26,11 @@ pond.start();
 createSeason(document.querySelector('.toggles'), pond.setSeason);
 hint.addEventListener('click', () => hint.remove());
 
-addEventListener('resize', () => { if (current === 'homelab') network.paint(); });
+let repaint = 0;
+addEventListener('resize', () => {
+  clearTimeout(repaint);
+  repaint = setTimeout(() => { if (current === 'homelab') network.paint(); }, 150);
+});
 
 // the tab calls you back while you are away
 const title = document.title;

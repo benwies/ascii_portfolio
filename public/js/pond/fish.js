@@ -10,7 +10,7 @@ const SKINS = [
 // wide screens have more water: a few more fish, slightly bigger
 const MORE_SKINS = [SKINS[1], SKINS[0], SKINS[2]];
 const SEGMENT = 9;
-export const SCARED_SECONDS = 2;
+const SCARED_SECONDS = 2;
 // poke one fish again and again and it gets cross: faster, and gone for longer
 const ANGRY_SECONDS = 5;
 const POKES_UNTIL_ANGRY = 4;

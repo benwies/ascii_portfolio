@@ -202,9 +202,14 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     drag = null;
   });
 
+  // repainting every layer is the most expensive thing here, so wait until the window holds still
+  let resizing = 0;
   addEventListener('resize', () => {
-    // mobile browsers change the height while scrolling, ignore small changes
-    if (innerWidth !== stage.width || Math.abs(canvas.clientHeight - stage.height) > 80) layout();
+    clearTimeout(resizing);
+    resizing = setTimeout(() => {
+      // mobile browsers change the height while scrolling, ignore small changes
+      if (innerWidth !== stage.width || Math.abs(canvas.clientHeight - stage.height) > 80) layout();
+    }, 150);
   });
 
   return {
