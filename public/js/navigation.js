@@ -1,14 +1,20 @@
 /** Opens and closes the sections. Only known ids are ever accepted. */
 import { PADS } from './config.js';
 
-export function createNavigation({ onChange }) {
+const PRESS_MS = 180; // the pad sinks before its section opens
+
+export function createNavigation({ onChange, onPress }) {
   const ids = PADS.map(([id]) => id);
   const sections = ids.map((id) => document.getElementById(id));
   const back = document.querySelector('.x');
   const tabs = document.getElementById('tabs');
   const nav = document.getElementById('nav');
 
+  let opening = 0;
+
   function show(id) {
+    clearTimeout(opening);
+    opening = 0;
     const open = ids.includes(id) ? id : null;
     for (const section of sections) section.hidden = section.id !== open;
     back.hidden = tabs.hidden = !open;
@@ -26,7 +32,23 @@ export function createNavigation({ onChange }) {
     node.addEventListener('click', action);
     return node;
   };
-  const padButtons = ids.map((id) => button('pad', id, () => show(id)));
+  const padButtons = ids.map((id, i) => {
+    const pad = button('pad', id, () => {
+      if (opening) return;
+      onPress(i, true);
+      pad.classList.add('pressing');
+      opening = setTimeout(() => {
+        pad.classList.remove('pressing');
+        show(id);
+      }, PRESS_MS);
+    });
+    pad.addEventListener('pointerdown', () => onPress(i, true));
+    // finger or mouse moved away without a click: let the pad come up again
+    for (const type of ['pointerleave', 'pointercancel']) {
+      pad.addEventListener(type, () => { if (!opening) onPress(i, false); });
+    }
+    return pad;
+  });
   nav.append(...padButtons);
   tabs.append(...ids.map((id) => {
     const tab = button('', id, () => show(id));

@@ -104,7 +104,7 @@ export function drawScene({ fish, pads, rings, food }) {
   lilyPad(W * 0.98, H * 0.9, R, 3.6, true);
   lilyPad(W * 0.8, H * 0.95, R * 0.55, 4.4, true);
   lilyPad(W * 0.05, H * 0.94, R * 0.6, 5.2, true);
-  pads.forEach((pad, i) => lilyPad(pad.x, pad.y, pad.r, i % 2 ? 0.55 : 2, false));
+  pads.forEach((pad, i) => lilyPad(pad.x, pad.y, pad.r, i % 2 ? 0.55 : 2, false, pad.pressed));
   lotus(W * 0.9, H * 0.34, R * 0.55, '#d8687f', '#f2a4ae');
   lotus(W * 0.08, H * 0.7, R * 0.5, '#d8687f', '#f2a4ae');
   lotus(W * 0.93, H * 0.58, R * 0.36, '#e9d9c4', '#fff4e2');

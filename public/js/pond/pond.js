@@ -121,8 +121,16 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
       requestAnimationFrame(frame);
       document.fonts?.load(`700 40px ${FONT}`).then(paintTitle, () => {});
     },
+    /** Pushes a lily pad into the water, or lets it come up again. */
+    press(index, down) {
+      const pad = state.pads[index];
+      if (section || !pad || Boolean(pad.pressed) === down) return;
+      pad.pressed = down;
+      render(0); // right away, so the touch is answered at once
+    },
     showSection(id) {
       section = id;
+      for (const pad of state.pads) pad.pressed = false;
       if (id) {
         state.rings = [];
         state.food = [];

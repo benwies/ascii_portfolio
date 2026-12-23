@@ -25,6 +25,13 @@ h1, h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-pat
 
 .pad { position: fixed; display: flex; align-items: flex-end; justify-content: center; transform: translateX(-50%); border: 0; background: none; padding: 0; color: var(--text); font-size: 14px; letter-spacing: .08em; text-shadow: 0 0 5px #04100d, 0 0 3px #04100d, 0 0 2px #04100d; }
 .pad:focus-visible { outline: 1px dashed var(--accent); }
+/* light on the leaf under the mouse, and a ring of water when it is pushed */
+.pad::before, .pad::after { content: ''; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; border-radius: 50%; opacity: 0; pointer-events: none; }
+.pad::before { background: radial-gradient(closest-side, #f0ffb824, #f0ffb818 82%, #f0ffb800); transition: opacity .15s; }
+.pad::after { border: 2px dotted #cdffe6; }
+@media (hover: hover) { .pad:hover::before { opacity: 1; } }
+.pad.pressing::after { animation: ripple .3s ease-out; }
+@keyframes ripple { from { opacity: .9; transform: scale(.85); } to { opacity: 0; transform: scale(1.35); } }
 body.reading header, body.reading nav { display: none; }
 
 .x { position: fixed; left: 12px; top: 8px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); font-size: 14px; }

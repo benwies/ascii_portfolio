@@ -7,6 +7,7 @@ let current = null;
 let pond;
 
 const navigation = createNavigation({
+  onPress: (index, down) => pond.press(index, down),
   onChange(id) {
     current = id;
     pond.showSection(id);

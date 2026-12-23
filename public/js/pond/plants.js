@@ -1,9 +1,11 @@
 import { TAU } from '../config.js';
 import { stage, blob, ellipse, curve, orient } from './stage.js';
 
-export function lilyPad(x, y, R, notch, dark) {
+export function lilyPad(x, y, size, notch, dark, pressed) {
   const { g } = stage;
-  blob(x + 9, y + 15, R, 'rgba(2,16,14,.34)');
+  // a pressed pad sinks: a bit smaller and closer to its shadow
+  const R = pressed ? size * 0.9 : size;
+  blob(x + (pressed ? 4 : 9), y + (pressed ? 6 : 15), R, 'rgba(2,16,14,.34)');
   const fill = g.createRadialGradient(x - R * 0.3, y - R * 0.3, 0, x, y, R);
   fill.addColorStop(0, dark ? '#43693a' : '#86a854');
   fill.addColorStop(0.6, dark ? '#33592f' : '#57863f');
