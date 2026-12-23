@@ -83,6 +83,7 @@ export function createDotCanvas(canvas) {
       for (let j = 0, k = 0; j < rows; j++) {
         for (let i = 0; i < cols; i++, k++) {
           const o = k * 4;
+          if (data[o + 3] < 128) continue; // see-through cells stay see-through
           const r = data[o] & 248;
           const g = data[o + 1] & 248;
           const b = data[o + 2] & 248;

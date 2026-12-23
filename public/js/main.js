@@ -13,7 +13,7 @@ const navigation = createNavigation({
     if (id === 'homelab') requestAnimationFrame(network.paint);
   },
 });
-pond = createPond(document.getElementById('c'), { onLayout: navigation.placePads });
+pond = createPond(document.getElementById('c'), document.getElementById('t'), { onLayout: navigation.placePads });
 pond.start();
 
 addEventListener('resize', () => { if (current === 'homelab') network.paint(); });

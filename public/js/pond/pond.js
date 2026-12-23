@@ -1,19 +1,24 @@
 /** The animated background: state, input and the frame loop. */
-import { CELL, FONT, CONTENT_WIDTH, FRAME_MS, PADS } from '../config.js';
+import { CELL, FONT, FRAME_MS, PADS } from '../config.js';
 import { createDotCanvas } from './dots.js';
 import { stage, resizeStage } from './stage.js';
 import { createFish, swim } from './fish.js';
 import { paintBackdrop, drawScene } from './scene.js';
+import { paintSplash, SPLASH_SECONDS } from './splash.js';
+import { createTitle } from './title.js';
 
 const MAX_FOOD = 12;
 
-export function createPond(canvas, { onLayout }) {
+export function createPond(canvas, titleCanvas, { onLayout }) {
   const output = createDotCanvas(canvas);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { fish: [], pads: [], rings: [], food: [] };
   let section = null; // id of the open section
   let dirty = true;
   let last = 0;
+  let splash = reducedMotion ? null : 0; // seconds since the page opened
+  const title = createTitle(titleCanvas);
+  const paintTitle = () => title(section, stage.width, cellPixels());
 
   /** Pixels per cell. Large screens are rendered a little coarser. */
   const cellPixels = () => Math.round(CELL * Math.min(devicePixelRatio || 1, innerWidth > 700 ? 1.2 : 1.6));
@@ -30,26 +35,8 @@ export function createPond(canvas, { onLayout }) {
     state.rings = [];
     state.food = [];
     dirty = true;
+    paintTitle();
     onLayout(state.pads);
-  }
-
-  /** Writes a headline into the water. */
-  function title(text, y) {
-    const { g, angles, cols, width } = stage;
-    const size = Math.min(84, (width - 44) / (text.length * 0.6));
-    const x = section ? Math.max(22, (width - CONTENT_WIDTH) / 2) : 22;
-    g.font = `700 ${size}px ${FONT}`;
-    g.textBaseline = 'middle';
-    g.lineJoin = 'round';
-    g.lineWidth = 12;
-    g.strokeStyle = 'rgba(6,26,20,.8)';
-    g.strokeText(text, x, y);
-    g.fillStyle = '#fff3d2';
-    g.fillText(text, x, y);
-    const textWidth = g.measureText(text).width;
-    for (let j = ((y - size / 2) / CELL) | 0; j < (y + size / 2) / CELL; j++) {
-      for (let i = (x / CELL) | 0; i < (x + textWidth) / CELL; i++) angles[j * cols + i] = 0;
-    }
   }
 
   function eat(piece, head) {
@@ -60,10 +47,22 @@ export function createPond(canvas, { onLayout }) {
   function frame(now) {
     requestAnimationFrame(frame);
     // an open section keeps a still background to save power
-    if (document.hidden || (!dirty && (section || now - last < FRAME_MS))) return;
+    if (document.hidden || (!dirty && (section || (splash === null && now - last < FRAME_MS)))) return;
     const dt = Math.max(0, Math.min(0.07, (now - last) / 1000));
     last = now;
     render(dt);
+  }
+
+  function endSplash() {
+    splash = null;
+    document.body.classList.remove('intro');
+  }
+
+  function advanceSplash(dt) {
+    splash += Math.min(dt, 0.05); // a slow first frame must not skip the wave
+    if (splash >= SPLASH_SECONDS) return endSplash();
+    if (splash > SPLASH_SECONDS * 0.65) document.body.classList.remove('intro');
+    paintSplash(splash);
   }
 
   function render(dt) {
@@ -80,13 +79,7 @@ export function createPond(canvas, { onLayout }) {
 
     g.setTransform(1 / CELL, 0, 0, 1 / CELL, 0, 0);
     drawScene(state);
-    if (section) {
-      g.fillStyle = 'rgba(5,20,17,.93)';
-      g.fillRect(0, 0, cols * CELL, rows * CELL);
-      title(section, 100);
-    } else {
-      title('0xbene', 66);
-    }
+    if (splash !== null) advanceSplash(dt);
     dirty = false;
     output.draw(g, (i, j, k) => angles[k]);
   }
@@ -105,19 +98,25 @@ export function createPond(canvas, { onLayout }) {
 
   return {
     start() {
+      if (splash === null) endSplash();
       layout();
       requestAnimationFrame(frame);
-      document.fonts?.load(`700 40px ${FONT}`).then(() => { dirty = true; }, () => {});
+      document.fonts?.load(`700 40px ${FONT}`).then(paintTitle, () => {});
     },
     showSection(id) {
       section = id;
       if (id) {
         state.rings = [];
         state.food = [];
+        if (splash !== null) {
+          endSplash();
+          dirty = true;
+        }
+      } else {
+        // show the frozen pond first, the animation picks up one beat later
+        last = performance.now();
       }
-      // paint right away, so the water changes in the same frame as the text
-      last = performance.now();
-      render(0);
+      paintTitle();
     },
   };
 }

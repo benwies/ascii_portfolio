@@ -10,6 +10,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d211d; col
 button { font-family: var(--mono); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 #c { position: fixed; left: 0; top: 0; touch-action: manipulation; }
+#t { position: fixed; left: 0; top: 0; pointer-events: none; }
+/* an open section only dims the frozen pond, so switching costs next to nothing */
+body.reading { background: #05140f; }
+body.reading #c { opacity: .07; }
+/* text waits for the opening splash; the animation is a fallback if scripts fail */
+#t, header, nav, .credit { transition: opacity .5s; }
+.intro :is(#t, header, nav, .credit) { opacity: 0; animation: show 0s 5s forwards; }
+@keyframes show { to { opacity: 1; } }
 
 header { position: fixed; left: 0; right: 0; top: 118px; padding: 0 22px; pointer-events: none; text-shadow: 0 0 6px #04100d, 0 0 2px #04100d; }
 header p { margin: 0; font-size: 13px; }
