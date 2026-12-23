@@ -19,7 +19,7 @@ const FUR = '#f4e8d0';
 const GINGER = '#e58d3e';
 const DARK = '#4b3a30';
 
-export const createCat = () => ({ strike: 0, rest: 1, target: null, splashes: [], hearts: [], petted: -HEART_PAUSE, disturbed: -GRUMPY_SECONDS });
+export const createCat = () => ({ strike: 0, rest: 1, target: null, splashes: [], hearts: [], petted: -HEART_PAUSE, gaze: [0, 0], disturbed: -GRUMPY_SECONDS });
 
 /** At night she stays curled up, whatever happens. */
 const asleep = (cat) => stage.night && !cat.strike;
@@ -62,11 +62,28 @@ export function petCat(cat) {
   cat.hearts = [-20, 2, -8].map((dx, i) => ({ x: x + dx * scale, y: y - 100 * scale, age: -i * 0.22 }));
 }
 
+/** Her eyes drift a little towards the closest fish. */
+function watch(cat, dt, fish) {
+  const { x, y, scale } = seat(cat);
+  const ex = x - 4 * scale;
+  const ey = y - 66 * scale;
+  let near = null;
+  let far = Infinity;
+  for (const one of fish) {
+    const d = Math.hypot(one.body[0].x - ex, one.body[0].y - ey);
+    if (d < far) [near, far] = [one.body[0], d];
+  }
+  const aim = near ? [((near.x - ex) / (far || 1)) * 2.6, ((near.y - ey) / (far || 1)) * 2] : [0, 0];
+  const ease = Math.min(1, dt * 3); // slowly, so a change of fish is no jump
+  cat.gaze = cat.gaze.map((now, i) => now + (aim[i] - now) * ease);
+}
+
 /**
  * Lets time pass. When a fish comes within reach she strikes, and `onHit`
  * is told which fish got splashed and where.
  */
 export function moveCat(cat, dt, fish, onHit) {
+  watch(cat, dt, fish);
   cat.splashes.forEach((splash) => { splash.age += dt; });
   cat.splashes = cat.splashes.filter((splash) => splash.age < 0.8);
   cat.hearts.forEach((heart) => { heart.age += dt; });
@@ -235,8 +252,9 @@ export function drawCat(cat) {
       if (joy > 0.25) line([eye - 5, head + 2], [eye, head - 6], [eye + 5, head + 2], 3, '#1c140f'); // happy ^ ^
       else if (blink) line([eye - 4, head], [eye, head + 3], [eye + 4, head], 3, '#1c140f');
       else {
-        blob(...at(eye, head), 4.6 * s, '#1c140f');
-        blob(...at(eye - 1.5, head - 1.5), 1.6 * s, '#fffaf0');
+        const [lookX, lookY] = cat.gaze;
+        blob(...at(eye + lookX, head + lookY), 4.6 * s, '#1c140f');
+        blob(...at(eye - 1.5 + lookX, head - 1.5 + lookY), 1.6 * s, '#fffaf0');
       }
     }
     triangle([-7, head + 6], [-1, head + 6], [-4, head + 10], '#e8788a');
