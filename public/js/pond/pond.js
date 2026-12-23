@@ -8,6 +8,7 @@ import { createCat, moveCat, touchesCat, petCat, snoreSpot } from './cat.js';
 import { paintBackdrop, drawScene } from './scene.js';
 import { createFly, pokeFly, moveFly } from './dragonfly.js';
 import { underIce, iceSpot, hasIce } from './season-art.js';
+import { brushWillow, swingWillow, willowMoving } from './scenery.js';
 import { paintSplash, SPLASH_SECONDS } from './splash.js';
 import { createTitle } from './title.js';
 
@@ -26,6 +27,8 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
   let busy = false; // the graphics path has dropped to the slower rate
   let nextVisit = 2; // seconds until another fish heads under the ice
   let splash = reducedMotion ? null : 0; // seconds since the page opened
+  let drag = null; // the held mouse, on wide screens
+  let swiped = false; // the press was a swipe, so it is no click
   const title = createTitle(titleCanvas);
   const zzz = document.querySelector('.zzz'); // real letters, finer than the pond's dots
 
@@ -102,7 +105,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
       busy = cost > (busy ? 10 : 13);
       return busy ? GPU_SLOW_FRAME_MS : GPU_FRAME_MS;
     }
-    const slowest = state.fly.panic || state.fish.some((fish) => fish.scared) ? 40 : stage.width >= WIDE ? WIDE_FRAME_MS : FRAME_MS;
+    const slowest = willowMoving() || state.fly.panic || state.fish.some((fish) => fish.scared) ? 40 : stage.width >= WIDE ? WIDE_FRAME_MS : FRAME_MS;
     return Math.min(slowest, Math.max(32, cost * 8));
   }
 
@@ -141,6 +144,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     }
     const step = reducedMotion && !state.food.length ? 0 : dt;
     visitIce(step);
+    if (stage.width >= WIDE) swingWillow(dt);
     feed(step);
     moveFly(state.fly, dt);
     if (!reducedMotion && splash === null) moveCat(state.cat, dt, state.fish, (fish, at) => flee(fish, at.x, at.y));
@@ -156,7 +160,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
   }
 
   canvas.addEventListener('click', (event) => {
-    if (section) return;
+    if (section || swiped) return;
     // easter eggs: poking an animal scares it instead of dropping food
     if (!reducedMotion) {
       const { fly } = state;
@@ -177,6 +181,25 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     if (state.food.length > MAX_FOOD) state.food.shift();
     state.food.push({ x: event.clientX, y: event.clientY });
     state.rings.push({ x: event.clientX, y: event.clientY, age: 0 });
+  });
+
+  // hold the mouse button and swipe through the willow to move it
+  canvas.addEventListener('pointerdown', (event) => {
+    swiped = false;
+    if (section || reducedMotion || event.pointerType !== 'mouse' || event.button !== 0 || stage.width < WIDE) return;
+    event.preventDefault(); // no text selection while swiping
+    drag = { x: event.clientX, y: event.clientY, moved: 0 };
+  });
+  addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    if (section || !(event.buttons & 1)) return void (drag = null);
+    brushWillow(drag.x, drag.y, event.clientX, event.clientY);
+    drag.moved += Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
+    Object.assign(drag, { x: event.clientX, y: event.clientY });
+  });
+  addEventListener('pointerup', () => {
+    swiped = Boolean(drag) && drag.moved > 12;
+    drag = null;
   });
 
   addEventListener('resize', () => {

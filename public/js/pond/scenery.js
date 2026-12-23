@@ -6,12 +6,7 @@ import { CELL, TAU } from '../config.js';
 import { stage, blob, ellipse, curve, orient } from './stage.js';
 import { lilyPad, lotus } from './plants.js';
 import { snowCap } from './season-art.js';
-
-/** Repeatable "random" number, so the pond looks the same after a resize. */
-const random = (n) => {
-  const v = Math.sin(n * 12.9898) * 43758.5453;
-  return v - Math.floor(v);
-};
+import { random, makeStrand, drawStrands, brushStrand, swingStrand, STRAND_STEP } from './hanging.js';
 
 let front = null;
 let willows = [];
@@ -155,23 +150,7 @@ function duckweed([x, y], seed) {
   }
 }
 
-/** One willow strand with pairs of narrow leaves, starting at a branch. */
-function strand(x, y, length, drift, seed) {
-  const shade = random(seed + 0.1) > 0.55;
-  curve([x, y, x - 6, y + length * 0.55, x + drift, y + length], 2.5, shade ? '#66782f' : '#8f9c3c');
-  for (let d = 8 + random(seed) * 9; d < length; d += 12) {
-    const u = d / length;
-    const px = x + drift * u * u;
-    for (const side of [-1, 1]) {
-      const lean = 1.57 - side * 0.6;
-      let color = shade ? '#8b9a3a' : random(seed + d + side) > 0.72 ? '#eedb72' : '#bfba4e';
-      if (stage.winter) color = shade ? '#86a39a' : random(seed + d + side) > 0.72 ? '#eef7fa' : '#b4cac4';
-      const size = 7.5 - u * 2.5;
-      ellipse(px + side * 4.5, y + d + side * 3, size, size * 0.34, lean, color);
-      orient(px + side * 4.5, y + d, 5, lean);
-    }
-  }
-}
+const lean = (i) => Math.sin(stage.time * 0.8 + i * 1.7) * 0.03;
 
 /** A branch arching in from the right, with strands hanging along it. */
 function willowBranch([from, rise, to, fall, reach, seed]) {
@@ -181,20 +160,50 @@ function willowBranch([from, rise, to, fall, reach, seed]) {
   const end = [width * from, fall * height];
   const point = (t) => [0, 1].map((k) => (1 - t) ** 2 * start[k] + 2 * (1 - t) * t * bend[k] + t ** 2 * end[k]);
   const count = Math.round(((to - from) * width) / 25);
-  for (let i = 0; i < count; i++) {
+  const strands = Array.from({ length: count }, (_, i) => {
     const s = seed + i * 3.7;
     const [x, y] = point((i + random(s) * 0.7) / count);
     const long = random(s + 0.4) > 0.75 ? 1.35 : 0.45 + random(s + 0.7) * 0.6;
-    strand(x, y, height * reach * long, (random(s + 0.9) - 0.5) * 34, s);
-  }
-  curve([...start, ...bend, ...end], 7, '#4a3f24');
-  if (stage.winter) curve([start[0], start[1] - 5, bend[0], bend[1] - 5, end[0], end[1] - 4], 4, '#eef7ff');
-  for (let i = 0; i < 60; i++) {
-    const s = seed + i + 900;
-    const [x, y] = point(random(s));
-    ellipse(x + (random(s + 0.3) - 0.5) * 30, y + (random(s + 0.6) - 0.5) * 18, 10, 3.5,
-      0.6 + random(s + 0.2) * 1.9, i % 2 ? '#6f8132' : '#a7ab44');
-  }
+    return makeStrand(x, y, height * reach * long, (random(s + 0.9) - 0.5) * 34, s);
+  });
+  const wood = () => {
+    curve([...start, ...bend, ...end], 7, '#4a3f24');
+    if (stage.winter) curve([start[0], start[1] - 5, bend[0], bend[1] - 5, end[0], end[1] - 4], 4, '#eef7ff');
+    for (let i = 0; i < 60; i++) {
+      const s = seed + i + 900;
+      const [x, y] = point(random(s));
+      ellipse(x + (random(s + 0.3) - 0.5) * 30, y + (random(s + 0.6) - 0.5) * 18, 10, 3.5,
+        0.6 + random(s + 0.2) * 1.9, i % 2 ? '#6f8132' : '#a7ab44');
+    }
+  };
+  return {
+    strands,
+    wood: makeLayer(wood),
+    still: makeLayer(() => {
+      drawStrands(strands, 0);
+      wood();
+    }),
+  };
+}
+
+export const willowMoving = () => willows.some(({ strands }) => strands.some((strand) => strand.moving));
+
+/** The held mouse moved from a to b. */
+export function brushWillow(ax, ay, bx, by) {
+  willows.forEach(({ strands }, i) => {
+    const shear = lean(i);
+    strands.forEach((strand) => brushStrand(strand, ax - shear * ay, ay, bx - shear * by, by));
+  });
+}
+
+let owed = 0; // time not yet turned into physics steps
+
+export function swingWillow(dt) {
+  if (!willowMoving()) return void (owed = 0);
+  owed += dt;
+  const steps = Math.floor(owed / STRAND_STEP);
+  owed -= steps * STRAND_STEP;
+  willows.forEach(({ strands }) => strands.forEach((strand) => swingStrand(strand, steps)));
 }
 
 export function buildScenery() {
@@ -207,10 +216,17 @@ export function buildScenery() {
   });
   // [left end, height at the right edge, right end, height at the left end, strand length, seed]
   willows = [[0.56, 0.015, 1, 0.07, 0.11, 7], [0.7, 0.1, 1, 0.045, 0.15, 71], [0.85, 0.2, 1, 0.1, 0.14, 137]]
-    .map((branch) => makeLayer(() => willowBranch(branch)));
+    .map(willowBranch);
 }
 
 export function drawScenery() {
   stamp(front, 0);
-  willows.forEach((layer, i) => stamp(layer, Math.sin(stage.time * 0.8 + i * 1.7) * 0.03));
+  const moving = willowMoving();
+  willows.forEach(({ strands, wood, still }, i) => {
+    const shear = lean(i);
+    if (!moving) return stamp(still, shear);
+    stage.g.setTransform(1 / CELL, 0, shear / CELL, 1 / CELL, 0, 0);
+    drawStrands(strands, shear);
+    stamp(wood, shear);
+  });
 }
