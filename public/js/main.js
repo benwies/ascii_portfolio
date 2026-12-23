@@ -1,3 +1,4 @@
+import { paintPostcard } from './postcard.js';
 import { createPond } from './pond/pond.js';
 import { createNavigation } from './navigation.js';
 import { createNetwork } from './homelab/network.js';
@@ -39,3 +40,5 @@ console.log(String.raw`
     ( o.o )     curious? me too.
      > ^ <
 `);
+
+paintPostcard(document.querySelector('.postcard canvas'));

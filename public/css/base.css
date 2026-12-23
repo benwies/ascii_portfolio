@@ -58,6 +58,19 @@ body.reading header, body.reading nav, body.reading .hint, body.reading .zzz { d
 #tabs button { flex: 1; max-width: 110px; min-height: 44px; padding: 0; border: 0; border-top: 2px solid transparent; background: none; color: #e9efd9a8; font-size: 13px; }
 #tabs button[aria-current='true'] { color: var(--accent); border-top-color: var(--accent); }
 
+/* a friend's postcard, floating on the water. Only where there is room for it */
+.postcard { display: none; }
+@media (min-width: 900px) and (min-height: 500px) {
+  .postcard { display: block; position: fixed; z-index: 1; left: 30px; bottom: 56px; line-height: 0; filter: drop-shadow(0 7px 5px #020e0bb0); animation: drift 7s ease-in-out infinite; transition: opacity .5s; }
+  .postcard canvas { width: 165px; height: 125px; image-rendering: pixelated; }
+  .postcard:hover, .postcard:focus-visible { filter: drop-shadow(0 7px 5px #020e0bb0) drop-shadow(0 0 7px #f0ffb8); }
+}
+.night .postcard canvas { filter: brightness(.68) saturate(.85); }
+.intro .postcard { opacity: 0; animation: show 0s 5s forwards, drift 7s ease-in-out infinite; }
+body.reading .postcard { display: none; }
+@keyframes drift { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 30% { transform: translate(7px, -4px) rotate(-2deg); } 65% { transform: translate(2px, 3px) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) { .postcard { animation: none; transform: rotate(-5deg); } }
+
 .noscript { position: fixed; inset: auto 22px 22px; }
 .message { display: grid; place-content: center; min-height: 100%; padding: 22px; text-align: center; }
 a { color: var(--link); text-underline-offset: 4px; }

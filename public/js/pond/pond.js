@@ -220,6 +220,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
       const snowChanged = winter !== stage.winter;
       Object.assign(stage, { night, winter });
       document.body.classList.toggle('winter', winter);
+      document.body.classList.toggle('night', night);
       if (snowChanged && stage.width) paintBackdrop(); // snow is part of the still layers
       dirty = true;
     },
