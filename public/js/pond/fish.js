@@ -11,11 +11,10 @@ const SKINS = [
 const MORE_SKINS = [SKINS[1], SKINS[0], SKINS[2]];
 const SEGMENT = 9;
 export const SCARED_SECONDS = 2;
-// poke one fish again and again and it gets cross: red, and gone for longer
+// poke one fish again and again and it gets cross: faster, and gone for longer
 const ANGRY_SECONDS = 5;
 const POKES_UNTIL_ANGRY = 4;
 const POKE_MEMORY = 10; // seconds after which a fish forgets the last poke
-const ANGRY_SKIN = ['#ff3a26', '#ff8a5c'];
 const random = (a, b) => a + Math.random() * (b - a);
 
 export function createFish(width, height) {
@@ -87,7 +86,7 @@ export function swim(fish, dt, food, onEat) {
   if (!fish.scared && fish.angry) Object.assign(fish, { angry: false, pokes: 0 });
   // a startled fish starts very fast and calms down again, an angry one keeps it up
   const left = fish.scared / fish.flight;
-  const boost = fish.angry ? 3 + 5 * left : 1 + 7 * left ** 2;
+  const boost = fish.angry ? 4.5 + 7 * left : 1 + 7 * left ** 2;
   const speed = fish.speed * (fish.scared ? boost : target ? 2.1 : 1);
   head.x += Math.cos(fish.heading) * speed * dt;
   head.y += Math.sin(fish.heading) * speed * dt;
@@ -104,8 +103,7 @@ export function swim(fish, dt, food, onEat) {
 
 export function drawFish(fish) {
   const { time } = stage;
-  const { body, size, phase } = fish;
-  const skin = fish.angry ? ANGRY_SKIN : fish.skin;
+  const { body, skin, size, phase } = fish;
   const last = body.length - 1;
 
   // spine with the swimming wave applied
