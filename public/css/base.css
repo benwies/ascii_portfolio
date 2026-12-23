@@ -37,11 +37,11 @@ h1, h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-pat
 body.reading header, body.reading nav, body.reading .hint, body.reading .zzz { display: none; }
 
 /* two small letters drifting up from the sleeping cat */
-.zzz { position: fixed; width: 0; height: 0; pointer-events: none; color: #e1eeff; font-size: 15px; text-shadow: 0 0 4px #04100d; }
+.zzz { position: fixed; width: 0; height: 0; pointer-events: none; color: #e1eeff; font-size: 17px; text-shadow: 0 0 4px #04100d; }
 .zzz span { position: absolute; left: 0; bottom: 0; opacity: 0; animation: snore 3.2s linear infinite; }
 .zzz span + span { animation-delay: -1.6s; }
 /* on the 404 page she is large, so are her z's */
-.zzz.big { font-size: 26px; }
+.zzz.big { font-size: 29px; }
 @keyframes snore { 0% { opacity: 0; transform: translate(0, 0) scale(.7); } 35% { opacity: .9; } 100% { opacity: 0; transform: translate(-20px, -32px) scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .zzz span { animation: none; opacity: .8; } .zzz span + span { transform: translate(-9px, -13px); } }
 
