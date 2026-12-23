@@ -60,9 +60,13 @@ export function createPond(canvas, { onLayout }) {
   function frame(now) {
     requestAnimationFrame(frame);
     // an open section keeps a still background to save power
-    if (now - last < FRAME_MS || document.hidden || (section && !dirty)) return;
-    const dt = Math.min(0.07, (now - last) / 1000);
+    if (document.hidden || (!dirty && (section || now - last < FRAME_MS))) return;
+    const dt = Math.max(0, Math.min(0.07, (now - last) / 1000));
     last = now;
+    render(dt);
+  }
+
+  function render(dt) {
     if (!reducedMotion) stage.time += dt;
 
     const { g, angles, cols, rows, time } = stage;
@@ -111,7 +115,9 @@ export function createPond(canvas, { onLayout }) {
         state.rings = [];
         state.food = [];
       }
-      dirty = true;
+      // paint right away, so the water changes in the same frame as the text
+      last = performance.now();
+      render(0);
     },
   };
 }

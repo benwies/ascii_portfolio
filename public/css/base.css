@@ -7,7 +7,7 @@
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
 }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0d211d; color: var(--text); font: 14px/1.75 var(--mono); }
-button { font-family: var(--mono); cursor: pointer; }
+button { font-family: var(--mono); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 #c { position: fixed; left: 0; top: 0; touch-action: manipulation; }
 

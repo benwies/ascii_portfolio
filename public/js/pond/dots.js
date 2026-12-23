@@ -44,9 +44,12 @@ function drawDot(buffer, stride, x0, y0, px, r, g, b, glyph, mask) {
   const dr = Math.min(255, r * boost + 10) - r0;
   const dg = Math.min(255, g * boost + 10) - g0;
   const db = Math.min(255, b * boost + 10) - b0;
+  const base = 0xff000000 | (b0 << 16) | (g0 << 8) | r0;
   for (let y = 0, n = 0; y < px; y++) {
     let offset = (y0 + y) * stride + x0;
     for (let x = 0; x < px; x++, n++, offset++) {
+      // most pixels of a cell are plain background
+      if (mask[n] === 0) { buffer[offset] = base; continue; }
       const a = mask[n] / 255;
       buffer[offset] = 0xff000000 | ((b0 + db * a) << 16) | ((g0 + dg * a) << 8) | (r0 + dr * a);
     }
