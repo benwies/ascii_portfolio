@@ -13,8 +13,7 @@ const output = createDotCanvas(canvas);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cat = createCat();
 
-stage.night = true; // she only curls up at night
-stage.winter = [11, 0, 1].includes(new Date().getMonth()); // hat from December to February
+stage.night = true; // always night here, so she stays curled up, and never a hat
 
 function layout() {
   const width = innerWidth || 390;
