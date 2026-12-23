@@ -1,7 +1,7 @@
-/** A postcard from a friend's desk, drifting bottom left on wide screens. */
+/** A postcard from a friend's desk, floating bottom left on wide screens. */
 
 const WIDTH = 66;
-const HEIGHT = 50;
+const HEIGHT = 55;
 
 // 3 x 5 letters, one number per row
 const LETTERS = {
@@ -10,7 +10,12 @@ const LETTERS = {
   N: [6, 5, 5, 5, 5], T: [7, 2, 2, 2, 2],
 };
 
-export function paintPostcard(canvas) {
+const SCALE = 2.5; // screen pixels per pixel of the card
+const EDGE = 22; // water around the card, for the rings
+
+/** The card itself, painted once. */
+function paintCard() {
+  const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const g = canvas.getContext('2d');
@@ -72,8 +77,86 @@ export function paintPostcard(canvas) {
   [...name].forEach((letter, n) => {
     LETTERS[letter].forEach((row, y) => {
       for (let x = 0; x < 3; x++) {
-        if (row & (4 >> x)) box('#4a2a1c', 5 + n * 4 + x, 42 + y, 1, 1);
+        if (row & (4 >> x)) box('#4a2a1c', 5 + n * 4 + x, 41 + y, 1, 1);
       }
     });
   });
+  return canvas;
+}
+
+/** Where the water stands on the card: a little over the lower edge, more at the sunken left corner. */
+const waterline = (x, t) => HEIGHT - 4 - Math.max(0, 22 - x) * 0.22 + Math.sin(x * 0.33 + t * 2.1) * 1.1;
+
+function paintFloating(g, card, t) {
+  const width = WIDTH * SCALE;
+  const height = HEIGHT * SCALE;
+  g.clearRect(0, 0, width + EDGE * 2, height + EDGE * 2);
+  g.save();
+  g.translate(EDGE, EDGE);
+
+  // rings leaving the card, lying flat on the water
+  g.lineWidth = 2.5;
+  g.lineCap = 'round';
+  g.setLineDash([5, 6]);
+  for (let i = 0; i < 3; i++) {
+    const age = (t * 0.28 + i / 3) % 1;
+    g.strokeStyle = `rgba(200,250,225,${0.45 * (1 - age)})`;
+    g.beginPath();
+    g.ellipse(width / 2, height * 0.86, width * (0.5 + age * 0.14), height * (0.14 + age * 0.12), 0, 0, Math.PI * 2);
+    g.stroke();
+  }
+  g.setLineDash([]);
+  // the dark of the card just under the surface
+  g.fillStyle = 'rgba(2,16,14,.42)';
+  g.fillRect(5, 9, width, height - 4);
+
+  // row by row, so the part under water can wobble
+  for (let y = 0; y < HEIGHT; y++) {
+    const shift = y > HEIGHT - 9 ? Math.sin(y * 1.2 + t * 2.6) * 0.8 : 0;
+    g.drawImage(card, 0, y, WIDTH, 1, shift, y * SCALE, width, SCALE + 0.3);
+  }
+  for (let x = 0; x < WIDTH; x++) {
+    const line = waterline(x, t) * SCALE;
+    g.fillStyle = 'rgba(96,66,30,.28)'; // soaked paper just above the water
+    g.fillRect(x * SCALE, line - 9, SCALE + 0.3, 9);
+    g.fillStyle = 'rgba(24,74,68,.66)';
+    g.fillRect(x * SCALE, line, SCALE + 0.3, height - line + 3);
+  }
+  // bright dashes where the water meets the paper
+  g.strokeStyle = 'rgba(222,255,240,.85)';
+  g.lineWidth = 2;
+  for (let x = 0; x < WIDTH; x += 4) {
+    g.beginPath();
+    g.moveTo(x * SCALE, waterline(x, t) * SCALE);
+    g.lineTo((x + 2.4) * SCALE, waterline(x + 2.4, t) * SCALE);
+    g.stroke();
+  }
+  // the same fine stripes as the pond, and a few drops
+  g.fillStyle = 'rgba(8,34,28,.2)';
+  for (let y = 3; y < height; y += 5) g.fillRect(0, y, width, 1.4);
+  g.fillStyle = 'rgba(235,252,255,.8)';
+  for (const [x, y, r] of [[58, 6, 2.6], [9, 30, 2], [46, 34, 1.6]]) {
+    g.beginPath();
+    g.arc(x * SCALE, y * SCALE, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+}
+
+export function paintPostcard(canvas) {
+  const card = paintCard();
+  const sharp = Math.min(devicePixelRatio || 1, 2);
+  const width = WIDTH * SCALE + EDGE * 2;
+  const height = HEIGHT * SCALE + EDGE * 2;
+  canvas.width = width * sharp;
+  canvas.height = height * sharp;
+  const g = canvas.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.setTransform(sharp, 0, 0, sharp, 0, 0);
+  paintFloating(g, card, 0);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setInterval(() => {
+    // not while it is out of sight: small screens, an open section, another tab
+    if (!document.hidden && canvas.getClientRects().length) paintFloating(g, card, performance.now() / 1000);
+  }, 70);
 }

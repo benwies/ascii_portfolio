@@ -61,14 +61,14 @@ body.reading header, body.reading nav, body.reading .hint, body.reading .zzz { d
 /* a friend's postcard, floating on the water. Only where there is room for it */
 .postcard { display: none; }
 @media (min-width: 900px) and (min-height: 500px) {
-  .postcard { display: block; position: fixed; z-index: 1; left: 30px; bottom: 56px; line-height: 0; filter: drop-shadow(0 7px 5px #020e0bb0); animation: drift 7s ease-in-out infinite; transition: opacity .5s; }
-  .postcard canvas { width: 165px; height: 125px; image-rendering: pixelated; }
-  .postcard:hover, .postcard:focus-visible { filter: drop-shadow(0 7px 5px #020e0bb0) drop-shadow(0 0 7px #f0ffb8); }
+  .postcard { display: block; position: fixed; z-index: 1; left: 14px; bottom: max(48px, 9vh); line-height: 0; animation: drift 9s ease-in-out infinite; transition: opacity .5s; }
+  .postcard canvas { width: 209px; height: 182px; }
+  .postcard:hover canvas, .postcard:focus-visible canvas { filter: brightness(1.12) drop-shadow(0 0 6px #f0ffb8aa); }
 }
 .night .postcard canvas { filter: brightness(.68) saturate(.85); }
-.intro .postcard { opacity: 0; animation: show 0s 5s forwards, drift 7s ease-in-out infinite; }
+.intro .postcard { opacity: 0; animation: show 0s 5s forwards, drift 9s ease-in-out infinite; }
 body.reading .postcard { display: none; }
-@keyframes drift { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 30% { transform: translate(7px, -4px) rotate(-2deg); } 65% { transform: translate(2px, 3px) rotate(-8deg); } }
+@keyframes drift { 0%, 100% { transform: translate(0, 0) rotate(-5deg); } 25% { transform: translate(16px, 2px) rotate(-2.5deg); } 50% { transform: translate(24px, -1px) rotate(-5.5deg); } 75% { transform: translate(8px, 2px) rotate(-7.5deg); } }
 @media (prefers-reduced-motion: reduce) { .postcard { animation: none; transform: rotate(-5deg); } }
 
 .noscript { position: fixed; inset: auto 22px 22px; }

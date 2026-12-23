@@ -209,7 +209,7 @@ export function swingWillow(dt) {
 export function buildScenery() {
   const { width } = stage;
   front = makeLayer(() => {
-    [[0.07, 0.34], [0.13, 0.89], [0.57, 0.93], [0.86, 0.78], [0.47, 0.13], [0.975, 0.5]].forEach(padCluster);
+    [[0.07, 0.34], [0.2, 0.95], [0.57, 0.93], [0.86, 0.78], [0.47, 0.13], [0.975, 0.5]].forEach(padCluster);
     [[0.2, 0.22], [0.49, 0.52], [0.3, 0.71], [0.8, 0.6], [0.72, 0.86], [0.02, 0.8]].forEach(duckweed);
     reeds(width * 0.77, 130, 24, 40);
     reeds(width * 0.265, 110, 16, 90);
