@@ -53,7 +53,7 @@ export function paintBackdrop() {
   }
 }
 
-export const PANIC_SECONDS = 3.5;
+export const PANIC_SECONDS = 2.5;
 
 /** Where the dragonfly is: hovering at home, or racing around after a poke. */
 function placeDragonfly(fly) {
@@ -64,8 +64,8 @@ function placeDragonfly(fly) {
   const wild = Math.max(0, Math.min(1, (PANIC_SECONDS - fly.panic) / 0.3, fly.panic / 1.1));
   const mix = wild * wild * (3 - 2 * wild);
   const t = PANIC_SECONDS - fly.panic;
-  fly.x = x + (W * (0.5 + 0.4 * Math.sin(t * 5.3 + 1.2)) + Math.sin(t * 17) * 40 - x) * mix;
-  fly.y = y + (H * (0.45 + 0.34 * Math.sin(t * 7.1 + 4)) + Math.cos(t * 19) * 34 - y) * mix;
+  fly.x = x + (W * (0.5 + 0.4 * Math.sin(t * 3.2 + 1.2)) + Math.sin(t * 10) * 26 - x) * mix;
+  fly.y = y + (H * (0.45 + 0.34 * Math.sin(t * 4.3 + 4)) + Math.cos(t * 11) * 22 - y) * mix;
 }
 
 export function drawScene({ fish, pads, rings, food, fly }) {

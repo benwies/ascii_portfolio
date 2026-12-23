@@ -10,7 +10,7 @@ const SKINS = [
 // wide screens have more water: a few more fish, slightly bigger
 const MORE_SKINS = [SKINS[1], SKINS[0], SKINS[2]];
 const SEGMENT = 9;
-export const SCARED_SECONDS = 1.1;
+export const SCARED_SECONDS = 2;
 const random = (a, b) => a + Math.random() * (b - a);
 
 export function createFish(width, height) {
