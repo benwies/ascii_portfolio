@@ -10,6 +10,7 @@ const SKINS = [
 // wide screens have more water: a few more fish, slightly bigger
 const MORE_SKINS = [SKINS[1], SKINS[0], SKINS[2]];
 const SEGMENT = 9;
+export const SCARED_SECONDS = 1.1;
 const random = (a, b) => a + Math.random() * (b - a);
 
 export function createFish(width, height) {
@@ -21,6 +22,7 @@ export function createFish(width, height) {
     return {
       skin,
       heading,
+      scared: 0, // seconds left of fleeing
       speed: random(26, 38),
       phase: random(0, 9),
       size: (i === 3 ? 13 : i > 3 ? 12 : 16) * (wide ? 1.15 : 1),
@@ -30,6 +32,18 @@ export function createFish(width, height) {
       })),
     };
   });
+}
+
+/** Is the point on this fish? Generous, so a finger can hit it. */
+export function touches(fish, x, y) {
+  return fish.body.some((part) => Math.hypot(part.x - x, part.y - y) < fish.size + 12);
+}
+
+/** Turns the fish away from the point and lets it dart off. */
+export function startle(fish, x, y) {
+  const head = fish.body[0];
+  fish.heading = Math.atan2(head.y - y, head.x - x);
+  fish.scared = SCARED_SECONDS;
 }
 
 /** Moves a fish. It heads for the nearest food, otherwise it wanders. */
@@ -52,7 +66,9 @@ export function swim(fish, dt, food, onEat) {
   }
   fish.heading += turn * dt;
 
-  const speed = fish.speed * (target ? 2.1 : 1);
+  fish.scared = Math.max(0, fish.scared - dt);
+  // a startled fish starts very fast and calms down again
+  const speed = fish.speed * (fish.scared ? 1 + 7 * (fish.scared / SCARED_SECONDS) ** 2 : target ? 2.1 : 1);
   head.x += Math.cos(fish.heading) * speed * dt;
   head.y += Math.sin(fish.heading) * speed * dt;
   if (target && best < 12) onEat(target, head);

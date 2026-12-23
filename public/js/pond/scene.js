@@ -53,7 +53,22 @@ export function paintBackdrop() {
   }
 }
 
-export function drawScene({ fish, pads, rings, food }) {
+export const PANIC_SECONDS = 3.5;
+
+/** Where the dragonfly is: hovering at home, or racing around after a poke. */
+function placeDragonfly(fly) {
+  const { width: W, height: H, time } = stage;
+  const x = W * 0.78 + Math.sin(time * 0.7) * 46;
+  const y = H * 0.22 + Math.sin(time * 1.3) * 24;
+  // fades the wild flight in quickly and out gently, so it ends back at home
+  const wild = Math.max(0, Math.min(1, (PANIC_SECONDS - fly.panic) / 0.3, fly.panic / 1.1));
+  const mix = wild * wild * (3 - 2 * wild);
+  const t = PANIC_SECONDS - fly.panic;
+  fly.x = x + (W * (0.5 + 0.4 * Math.sin(t * 5.3 + 1.2)) + Math.sin(t * 17) * 40 - x) * mix;
+  fly.y = y + (H * (0.45 + 0.34 * Math.sin(t * 7.1 + 4)) + Math.cos(t * 19) * 34 - y) * mix;
+}
+
+export function drawScene({ fish, pads, rings, food, fly }) {
   const { g, width: W, height: H, cols, rows, time } = stage;
   g.drawImage(backdrop, 0, 0, cols * CELL, rows * CELL);
 
@@ -120,8 +135,8 @@ export function drawScene({ fish, pads, rings, food }) {
   else willow();
 
   // dragonfly
-  const dx = W * 0.78 + Math.sin(time * 0.7) * 46;
-  const dy = H * 0.22 + Math.sin(time * 1.3) * 24;
+  placeDragonfly(fly);
+  const { x: dx, y: dy } = fly;
   curve([dx - 14, dy, dx, dy, dx + 14, dy], 5, '#8fd6ff');
   for (const side of [-1, 1]) {
     for (const o of [0, 8]) ellipse(dx + o, dy + side * (8 + Math.sin(time * 30) * 2), 4, 10, side * 0.4, 'rgba(220,245,255,.65)');

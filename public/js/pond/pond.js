@@ -2,8 +2,8 @@
 import { CELL, FONT, FRAME_MS, WIDE_FRAME_MS, PADS, PADS_WIDE, WIDE } from '../config.js';
 import { createDotCanvas } from './dots.js';
 import { stage, resizeStage } from './stage.js';
-import { createFish, swim } from './fish.js';
-import { paintBackdrop, drawScene } from './scene.js';
+import { createFish, swim, touches, startle } from './fish.js';
+import { paintBackdrop, drawScene, PANIC_SECONDS } from './scene.js';
 import { paintSplash, SPLASH_SECONDS } from './splash.js';
 import { createTitle } from './title.js';
 
@@ -13,7 +13,7 @@ const FISH_PER_FOOD = 3; // the others keep swimming, so they do not all pile up
 export function createPond(canvas, titleCanvas, { onLayout }) {
   const output = createDotCanvas(canvas);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { fish: [], pads: [], rings: [], food: [] };
+  const state = { fish: [], pads: [], rings: [], food: [], fly: { x: 0, y: 0, panic: 0 } };
   let section = null; // id of the open section
   let dirty = true;
   let last = 0;
@@ -50,7 +50,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     const distance = (fish, piece) => Math.hypot(piece.x - fish.body[0].x, piece.y - fish.body[0].y);
     const claims = state.food.map((piece) => ({
       piece,
-      hunters: [...state.fish].sort((a, b) => distance(a, piece) - distance(b, piece)).slice(0, FISH_PER_FOOD),
+      hunters: state.fish.filter((fish) => !fish.scared).sort((a, b) => distance(a, piece) - distance(b, piece)).slice(0, FISH_PER_FOOD),
     }));
     for (const fish of state.fish) {
       // a piece eaten earlier in this frame is gone for everyone else
@@ -59,10 +59,16 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     }
   }
 
+  /** The usual frame rate, a bit smoother while something is fleeing. */
+  function frameGap() {
+    if (state.fly.panic || state.fish.some((fish) => fish.scared)) return 40;
+    return stage.width >= WIDE ? WIDE_FRAME_MS : FRAME_MS;
+  }
+
   function frame(now) {
     requestAnimationFrame(frame);
     // an open section keeps a still background to save power
-    if (document.hidden || (!dirty && (section || (splash === null && now - last < (stage.width >= WIDE ? WIDE_FRAME_MS : FRAME_MS))))) return;
+    if (document.hidden || (!dirty && (section || (splash === null && now - last < frameGap())))) return;
     const dt = Math.max(0, Math.min(0.07, (now - last) / 1000));
     last = now;
     render(dt);
@@ -92,6 +98,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     }
     const step = reducedMotion && !state.food.length ? 0 : dt;
     feed(step);
+    state.fly.panic = Math.max(0, state.fly.panic - dt);
     state.rings.forEach((ring) => { ring.age += dt; });
     state.rings = state.rings.filter((ring) => ring.age < 1.8);
 
@@ -104,6 +111,20 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
 
   canvas.addEventListener('click', (event) => {
     if (section) return;
+    // easter eggs: poking an animal scares it instead of dropping food
+    if (!reducedMotion) {
+      const { fly } = state;
+      if (Math.hypot(event.clientX - fly.x, event.clientY - fly.y) < 36) {
+        if (!fly.panic) fly.panic = PANIC_SECONDS;
+        return;
+      }
+      const fish = state.fish.find((one) => touches(one, event.clientX, event.clientY));
+      if (fish) {
+        startle(fish, event.clientX, event.clientY);
+        state.rings.push({ x: event.clientX, y: event.clientY, age: 0 });
+        return;
+      }
+    }
     if (state.food.length > MAX_FOOD) state.food.shift();
     state.food.push({ x: event.clientX, y: event.clientY });
     state.rings.push({ x: event.clientX, y: event.clientY, age: 0 });

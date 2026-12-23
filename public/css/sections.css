@@ -12,6 +12,7 @@ section {
 h3 { margin: 22px 0 4px; font-size: 14px; color: var(--accent); }
 p { margin: 0 0 12px; }
 .lead { margin: 0 0 14px; font-size: 16px; line-height: 1.55; }
+.tap { color: #ff6b5e; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { border-top: 1px solid #e9efd926; }
 li > div, li > a { display: block; padding: 13px 0; color: inherit; text-decoration: none; }
