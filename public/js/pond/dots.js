@@ -4,11 +4,11 @@
  */
 import { CELL } from '../config.js';
 
-const TURN = 12 / Math.PI;
+export const TURN = 12 / Math.PI;
 const cache = new Map();
 
 /** 36 dash shapes (3 sizes x 12 angles) as alpha masks for a cell of px pixels. */
-function masks(px) {
+export function dashMasks(px) {
   if (cache.has(px)) return cache.get(px);
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = px;
@@ -87,7 +87,7 @@ export function createDotCanvas(canvas) {
 
     draw(source, angleAt) {
       const data = source.getImageData(0, 0, cols, rows).data;
-      const shapes = masks(px);
+      const shapes = dashMasks(px);
       let changed = false;
       for (let j = 0, k = 0; j < rows; j++) {
         for (let i = 0; i < cols; i++, k++) {

@@ -1,6 +1,7 @@
 /** The animated background: state, input and the frame loop. */
-import { CELL, FONT, FRAME_MS, WIDE_FRAME_MS, PADS, PADS_WIDE, WIDE } from '../config.js';
+import { CELL, FONT, FRAME_MS, GPU_FRAME_MS, WIDE_FRAME_MS, PADS, PADS_WIDE, WIDE } from '../config.js';
 import { createDotCanvas } from './dots.js';
+import { createGpuDots } from './gpu.js';
 import { stage, resizeStage } from './stage.js';
 import { createFish, swim, touches, startle } from './fish.js';
 import { paintBackdrop, drawScene, PANIC_SECONDS } from './scene.js';
@@ -11,7 +12,8 @@ const MAX_FOOD = 12;
 const FISH_PER_FOOD = 3; // the others keep swimming, so they do not all pile up
 
 export function createPond(canvas, titleCanvas, { onLayout }) {
-  const output = createDotCanvas(canvas);
+  const gpu = createGpuDots(canvas);
+  const output = gpu || createDotCanvas(canvas);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { fish: [], pads: [], rings: [], food: [], fly: { x: 0, y: 0, panic: 0 } };
   let section = null; // id of the open section
@@ -61,6 +63,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
 
   /** The usual frame rate, a bit smoother while something is fleeing. */
   function frameGap() {
+    if (gpu) return GPU_FRAME_MS;
     if (state.fly.panic || state.fish.some((fish) => fish.scared)) return 40;
     return stage.width >= WIDE ? WIDE_FRAME_MS : FRAME_MS;
   }
