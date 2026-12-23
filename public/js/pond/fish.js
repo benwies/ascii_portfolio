@@ -87,10 +87,12 @@ export function swim(fish, dt, food, onEat) {
   // a fleeing fish is fast, so it has to turn away from the edge earlier and harder
   const margin = fish.scared ? 70 : 0;
   const nearEdge = head.x < 50 + margin || head.x > width - 50 - margin || head.y < 60 + margin || head.y > height - 60 - margin;
-  const goal = target || (nearEdge ? { x: width / 2, y: height / 2 } : null);
+  // a visit under the ice leads past the usual margin along the edges
+  const visit = fish.scared ? null : fish.visit;
+  const goal = target || visit || (nearEdge ? { x: width / 2, y: height / 2 } : null);
   if (goal) {
     const wanted = Math.atan2(goal.y - head.y, goal.x - head.x) - fish.heading;
-    turn = Math.atan2(Math.sin(wanted), Math.cos(wanted)) * (target ? 3 : fish.scared ? 5 : 1.2);
+    turn = Math.atan2(Math.sin(wanted), Math.cos(wanted)) * (target ? 3 : fish.scared ? 5 : visit ? 1.6 : 1.2);
   }
   fish.heading += turn * dt;
 
@@ -102,7 +104,7 @@ export function swim(fish, dt, food, onEat) {
   let boost = 1 + 7 * left ** 2;
   if (fish.angry) boost = 4.5 + 7 * left;
   else if (fish.chased) boost = 1 + 9 * left ** 1.3;
-  const speed = fish.speed * (fish.scared ? boost : target ? 2.1 : 1);
+  const speed = fish.speed * (fish.scared ? boost : target ? 2.1 : visit ? 1.6 : 1);
   head.x += Math.cos(fish.heading) * speed * dt;
   head.y += Math.sin(fish.heading) * speed * dt;
   if (target && best < 12) onEat(target, head);

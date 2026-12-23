@@ -7,6 +7,7 @@ import { createFish, swim, touches, startle, flee } from './fish.js';
 import { createCat, moveCat, touchesCat, petCat, snoreSpot } from './cat.js';
 import { paintBackdrop, drawScene } from './scene.js';
 import { createFly, pokeFly, moveFly } from './dragonfly.js';
+import { underIce, iceSpot } from './season-art.js';
 import { paintSplash, SPLASH_SECONDS } from './splash.js';
 import { createTitle } from './title.js';
 
@@ -22,6 +23,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
   let dirty = true;
   let last = 0;
   let cost = 8; // milliseconds one picture takes, averaged
+  let nextVisit = 2; // seconds until another fish heads under the ice
   let splash = reducedMotion ? null : 0; // seconds since the page opened
   const title = createTitle(titleCanvas);
   const zzz = document.querySelector('.zzz'); // real letters, finer than the pond's dots
@@ -57,6 +59,25 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
   function eat(piece, head) {
     state.food.splice(state.food.indexOf(piece), 1);
     state.rings.push({ x: head.x, y: head.y, age: 0 });
+  }
+
+  /** In winter there is usually one fish on its way under the ice. */
+  function visitIce(dt) {
+    let busy = false;
+    for (const fish of state.fish) {
+      if (!fish.visit) continue;
+      fish.visit.left -= dt;
+      const there = Math.hypot(fish.visit.x - fish.body[0].x, fish.visit.y - fish.body[0].y) < 40;
+      if (there || fish.visit.left <= 0 || fish.scared || !stage.winter) fish.visit = null;
+      else busy = true;
+    }
+    nextVisit -= dt;
+    if (!stage.winter || busy || nextVisit > 0) return;
+    nextVisit = 6;
+    const spot = iceSpot();
+    const far = (fish) => Math.hypot(spot.x - fish.body[0].x, spot.y - fish.body[0].y);
+    const [nearest] = state.fish.filter((fish) => !fish.scared).sort((a, b) => far(a) - far(b));
+    if (nearest) nearest.visit = { ...spot, left: 25 };
   }
 
   /** Moves all fish. Only the closest few go for each piece of food. */
@@ -114,6 +135,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
       for (let i = 0; i < cols; i++, k++) angles[k] = across[i] * down;
     }
     const step = reducedMotion && !state.food.length ? 0 : dt;
+    visitIce(step);
     feed(step);
     moveFly(state.fly, dt);
     if (!reducedMotion && splash === null) moveCat(state.cat, dt, state.fish, (fish, at) => flee(fish, at.x, at.y));
@@ -138,6 +160,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
         pokeFly(fly, event.clientX, event.clientY);
         return;
       }
+      if (underIce(event.clientX, event.clientY)) return;
       const fish = state.fish.find((one) => touches(one, event.clientX, event.clientY));
       if (fish) {
         startle(fish, event.clientX, event.clientY);
@@ -145,6 +168,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
         return;
       }
     }
+    if (underIce(event.clientX, event.clientY)) return;
     if (state.food.length > MAX_FOOD) state.food.shift();
     state.food.push({ x: event.clientX, y: event.clientY });
     state.rings.push({ x: event.clientX, y: event.clientY, age: 0 });
@@ -167,6 +191,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
       if (night === stage.night && winter === stage.winter) return;
       const snowChanged = winter !== stage.winter;
       Object.assign(stage, { night, winter });
+      document.body.classList.toggle('winter', winter);
       if (snowChanged && stage.width) paintBackdrop(); // snow is part of the still layers
       dirty = true;
     },

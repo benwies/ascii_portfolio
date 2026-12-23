@@ -21,6 +21,8 @@ body.reading #c { opacity: .07; }
 
 header { position: fixed; left: 0; right: 0; top: 118px; padding: 0 22px; pointer-events: none; text-shadow: 0 0 6px #04100d, 0 0 2px #04100d; }
 header p { margin: 0; font-size: 13px; }
+/* over the ice the two lines need more shade behind them */
+.winter header { text-shadow: 0 0 3px #04100d, 0 0 3px #04100d, 0 0 5px #04100d, 0 0 8px #04100d, 0 0 8px #04100d; }
 h1, h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .pad { position: fixed; display: flex; align-items: flex-end; justify-content: center; transform: translateX(-50%); border: 0; background: none; padding: 0; color: var(--text); font-size: 14px; letter-spacing: .08em; text-shadow: 0 0 5px #04100d, 0 0 3px #04100d, 0 0 2px #04100d; }

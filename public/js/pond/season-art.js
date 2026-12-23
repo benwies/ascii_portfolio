@@ -43,3 +43,75 @@ export function paintNight() {
     blob(W * ((i * 0.553 + 0.07) % 1), H * ((i * 0.347 + 0.02) % 1), 2.6, 'rgba(215,230,255,.7)');
   }
 }
+
+/** The frozen corner top left: corner points as shares of its width and height. */
+const SHEET = [[0, 0], [1.02, 0], [0.93, 0.27], [0.99, 0.48], [0.8, 0.66], [0.73, 0.86], [0.49, 0.89], [0.33, 1.02], [0.14, 0.93], [0, 0.99]];
+
+function sheetCorners() {
+  const { width: W, height: H } = stage;
+  const narrow = W < 700;
+  // small enough to leave the lily pads free
+  return SHEET.map(([x, y]) => [x * W * (narrow ? 0.6 : 0.29), y * H * (narrow ? 0.25 : 0.34)]);
+}
+
+function inside(corners, x, y) {
+  let hit = false;
+  for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
+    const [ax, ay] = corners[i];
+    const [bx, by] = corners[j];
+    if ((ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit;
+  }
+  return hit;
+}
+
+/** Whatever is under the ice can be seen, but not touched or fed. */
+export const underIce = (x, y) => stage.winter && inside(sheetCorners(), x, y);
+
+/** A see-through sheet of ice, so the fish show faintly as they pass below. */
+export function paintSheet() {
+  const { g, angles, cols, rows } = stage;
+  const corners = sheetCorners();
+  const [width, height] = [corners[1][0], corners[corners.length - 1][1]];
+  const trace = (points) => {
+    g.beginPath();
+    points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  };
+  // the dashes on the ice all lie the same way, unlike the moving water
+  for (let j = 0, k = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++, k++) {
+      if (inside(corners, i * CELL + 3, j * CELL + 3)) angles[k] = -0.55;
+    }
+  }
+  trace(corners);
+  g.fillStyle = 'rgba(112,162,208,.34)';
+  g.fill();
+
+  // thick white edge, open along the sides of the screen
+  g.lineJoin = 'round';
+  g.strokeStyle = 'rgba(240,250,255,.92)';
+  g.lineWidth = 7;
+  trace(corners.slice(1));
+  g.stroke();
+
+  g.lineWidth = 3;
+  g.strokeStyle = 'rgba(228,244,255,.55)';
+  const cracks = [[[0.78, 0.66], [0.6, 0.55], [0.55, 0.36], [0.38, 0.3]], [[0.6, 0.55], [0.42, 0.66], [0.2, 0.62]], [[0.93, 0.27], [0.76, 0.2], [0.68, 0.06]]];
+  for (const crack of cracks) {
+    trace(crack.map(([x, y]) => [x * width, y * height]));
+    g.stroke();
+  }
+  // a few glossy streaks and clumps of snow
+  for (const [x, y, long] of [[0.16, 0.2, 0.2], [0.24, 0.27, 0.11], [0.62, 0.74, 0.14]]) {
+    trace([[x * width, y * height], [(x + long) * width, (y - long * 0.6) * height]]);
+    g.stroke();
+  }
+  for (const [x, y, r] of [[0.95, 0.27, 9], [0.88, 0.57, 7], [0.74, 0.84, 11], [0.68, 0.87, 7], [0.31, 0.99, 10], [0.06, 0.93, 12], [0.11, 0.95, 8]]) {
+    blob(x * width, y * height, r, SNOW);
+  }
+}
+
+/** A random point well under the ice, for a fish to swim to. */
+export function iceSpot() {
+  const corners = sheetCorners();
+  return { x: corners[1][0] * (0.15 + Math.random() * 0.5), y: corners[corners.length - 1][1] * (0.2 + Math.random() * 0.45) };
+}
