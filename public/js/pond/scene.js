@@ -11,6 +11,8 @@ import { paintBed, buildScenery, drawScenery, makeLayer, stamp } from './scenery
 const backdrop = document.createElement('canvas');
 let leaves = null; // all lily pads, painted once while none is pressed
 let ice = null; // the frozen corner in winter, painted once
+const CALL_EVERY = 3.2; // seconds between two rings
+const CALL_SECONDS = 2.2;
 const DEEP_FISH = [
   { speed: 0.14, phase: 0, radius: 0.3, y: 0.4 },
   { speed: -0.11, phase: 2, radius: 0.34, y: 0.68 },
@@ -73,6 +75,20 @@ function paintLeaves(pads) {
   pads.forEach((pad, i) => lilyPad(pad.x, pad.y, pad.r, i % 2 ? 0.55 : 2, false, pad.pressed));
 }
 
+/** One lily pad after the other sends a quiet ring over the water, to catch the eye. */
+function drawCall(pads) {
+  const { g, time } = stage;
+  const age = time % CALL_EVERY;
+  if (!time || age >= CALL_SECONDS) return;
+  const pad = pads[Math.floor(time / CALL_EVERY) % pads.length];
+  const u = age / CALL_SECONDS;
+  g.lineWidth = 5;
+  g.strokeStyle = `rgba(215,255,225,${0.65 * (1 - u) * Math.min(1, u * 5)})`;
+  g.beginPath();
+  g.arc(pad.x, pad.y, pad.r * (1.05 + u * 0.55), 0, TAU);
+  g.stroke();
+}
+
 export function drawScene({ fish, pads, rings, food, fly, cat }) {
   const { g, width: W, height: H, cols, rows, time } = stage;
   g.drawImage(backdrop, 0, 0, cols * CELL, rows * CELL);
@@ -117,6 +133,8 @@ export function drawScene({ fish, pads, rings, food, fly, cat }) {
     }
   }
   for (const piece of food) blob(piece.x, piece.y, 5, '#ffcf6b');
+
+  drawCall(pads); // under the leaves, so the ring spreads out from beneath one
 
   const R = pads[0].r;
   if (pads.some((pad) => pad.pressed)) paintLeaves(pads);

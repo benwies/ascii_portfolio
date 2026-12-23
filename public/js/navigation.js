@@ -36,7 +36,7 @@ export function createNavigation({ onChange, onPress }) {
     return node;
   };
   const padButtons = ids.map((id, i) => {
-    const pad = button('pad', id, () => {
+    const pad = button('pad', '', () => {
       if (opening) return;
       onPress(i, true);
       pad.classList.add('pressing');
@@ -45,6 +45,10 @@ export function createNavigation({ onChange, onPress }) {
         show(id);
       }, PRESS_MS);
     });
+    // the name sits on its own small plate, so it is not lost between fish and weeds
+    const name = document.createElement('span');
+    name.textContent = id;
+    pad.append(name);
     pad.addEventListener('pointerdown', () => onPress(i, true));
     // finger or mouse moved away without a click: let the pad come up again
     for (const type of ['pointerleave', 'pointercancel']) {
@@ -68,7 +72,7 @@ export function createNavigation({ onChange, onPress }) {
         left: `${pad.x}px`,
         top: `${pad.y - pad.r}px`,
         width: `${pad.r * 2}px`,
-        height: `${pad.r * 2 + 26}px`,
+        height: `${pad.r * 2 + 30}px`,
       }));
     },
   };
