@@ -16,5 +16,7 @@ const navigation = createNavigation({
 });
 pond = createPond(document.getElementById('c'), document.getElementById('t'), { onLayout: navigation.placePads });
 pond.start();
+const hint = document.querySelector('.hint');
+hint.addEventListener('click', () => hint.remove());
 
 addEventListener('resize', () => { if (current === 'homelab') network.paint(); });
