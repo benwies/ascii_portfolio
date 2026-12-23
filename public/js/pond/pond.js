@@ -1,5 +1,5 @@
 /** The animated background: state, input and the frame loop. */
-import { CELL, FONT, FRAME_MS, PADS } from '../config.js';
+import { CELL, FONT, FRAME_MS, PADS, PADS_WIDE } from '../config.js';
 import { createDotCanvas } from './dots.js';
 import { stage, resizeStage } from './stage.js';
 import { createFish, swim } from './fish.js';
@@ -30,7 +30,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     output.resize(stage.cols, stage.rows, cellPixels());
     paintBackdrop();
     const r = Math.min(width * 0.165, height * 0.07, 70);
-    state.pads = PADS.map(([id, x, y]) => ({ id, x: x * width, y: y * height, r }));
+    state.pads = (width >= 900 ? PADS_WIDE : PADS).map(([id, x, y]) => ({ id, x: x * width, y: y * height, r }));
     state.fish = createFish(width, height);
     state.rings = [];
     state.food = [];

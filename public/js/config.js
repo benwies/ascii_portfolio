@@ -12,3 +12,12 @@ export const PADS = [
   ['certs', 0.7, 0.7],
   ['contact', 0.32, 0.83],
 ];
+
+/** Same order for wide screens, scattered so the pads do not line up in columns. */
+export const PADS_WIDE = [
+  ['about', 0.33, 0.34],
+  ['homelab', 0.74, 0.43],
+  ['skills', 0.21, 0.57],
+  ['certs', 0.66, 0.69],
+  ['contact', 0.4, 0.83],
+];
