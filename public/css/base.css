@@ -35,7 +35,7 @@ h1, h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-pat
 body.reading header, body.reading nav, body.reading .hint { display: none; }
 
 /* a note in characters, top right until it is tapped away */
-.hint { position: fixed; z-index: 2; right: 14px; top: 14px; margin: 0; padding: 4px 8px; border: 0; background: #06150fe0; color: var(--text); font-size: 13px; line-height: 1.3; text-align: left; white-space: pre; }
+.hint { position: fixed; z-index: 2; right: 14px; top: 14px; margin: 0; padding: 4px 8px; border: 0; background: #06150fe0; color: var(--text); font-size: 16px; line-height: 1.3; text-align: left; white-space: pre; }
 .hint:hover, .hint:focus-visible { color: var(--accent); }
 /* on phones the title fills the top, so the note sits below the two lines under it */
 @media (max-width: 700px) { .hint { right: 8px; top: 176px; font-size: 11px; } }

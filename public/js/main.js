@@ -3,11 +3,16 @@ import { createNavigation } from './navigation.js';
 import { createNetwork } from './homelab/network.js';
 
 const network = createNetwork(document.getElementById('net'));
+const hint = document.querySelector('.hint');
 let current = null;
 let pond;
 
 const navigation = createNavigation({
-  onPress: (index, down) => pond.press(index, down),
+  onPress(index, down) {
+    // on phones the note goes away for good as soon as a leaf is touched
+    if (down && innerWidth <= 700) hint.remove();
+    pond.press(index, down);
+  },
   onChange(id) {
     current = id;
     pond.showSection(id);
@@ -16,7 +21,6 @@ const navigation = createNavigation({
 });
 pond = createPond(document.getElementById('c'), document.getElementById('t'), { onLayout: navigation.placePads });
 pond.start();
-const hint = document.querySelector('.hint');
 hint.addEventListener('click', () => hint.remove());
 
 addEventListener('resize', () => { if (current === 'homelab') network.paint(); });
