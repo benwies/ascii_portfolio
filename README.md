@@ -3,6 +3,12 @@
 A portfolio page over a koi pond painted in characters. Plain HTML, CSS and
 JavaScript modules: no framework, no build step, no dependencies.
 
+## Made with Claude
+
+I am not a frontend developer, so the design and code of this page were built
+with Claude. I brought the idea, gave feedback until it felt right, and the
+homelab it describes is mine.
+
 ## Run it
 
     npm run dev      # http://localhost:3000, with the production headers
