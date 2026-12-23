@@ -99,7 +99,7 @@ export function drawStrands(strands, lean) {
 /** A safety net so nothing flies up to level. Wide enough to leave the curve alone. */
 function hold(strand, i) {
   const p = strand.points[i];
-  const most = ((strand.length * i) / (strand.points.length - 1)) * 0.6;
+  const most = ((strand.length * i) / (strand.points.length - 1)) * 0.45;
   const out = Math.hypot(p.x - p.rx, p.y - p.ry);
   if (out <= most) return;
   p.x = p.rx + ((p.x - p.rx) * most) / out;
@@ -112,7 +112,7 @@ export function brushStrand(strand, ax, ay, bx, by) {
   const dy = by - ay;
   const moved = Math.hypot(dx, dy);
   if (!moved) return;
-  const give = 0.36 * Math.min(1, 26 / moved); // a very fast swipe must not fling it away
+  const give = 0.18 * Math.min(1, 26 / moved); // a very fast swipe must not fling it away
   // where along the strand the hand is closest
   let [at, near] = [0, REACH];
   for (let i = 1; i < strand.points.length; i++) {
@@ -145,9 +145,9 @@ export function swingStrand(strand, steps) {
       const p = points[i];
       const u = i / (points.length - 1);
       // firm at the branch, loose at the tip, so a swing runs down the strand as a wave
-      const pull = (0.02 * (1 - u) ** 2 + 0.0035) * slow;
-      const vx = (p.x - p.ox) * 0.972;
-      const vy = (p.y - p.oy) * 0.972;
+      const pull = (0.007 * (1 - u) ** 2 + 0.0022) * slow;
+      const vx = (p.x - p.ox) * 0.86;
+      const vy = (p.y - p.oy) * 0.86;
       p.ox = p.x;
       p.oy = p.y;
       p.x += vx + (p.rx - p.x) * pull;
@@ -169,8 +169,8 @@ export function swingStrand(strand, steps) {
       const x = a.x + Math.cos(straight + turn) * want;
       const y = a.y + Math.sin(straight + turn) * want;
       // most of that correction is not speed, or the tip would start to jitter
-      p.ox += (x - p.x) * 0.8;
-      p.oy += (y - p.y) * 0.8;
+      p.ox += (x - p.x) * 0.9;
+      p.oy += (y - p.y) * 0.9;
       p.x = x;
       p.y = y;
     }
