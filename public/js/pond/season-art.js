@@ -1,5 +1,5 @@
 /** What night and winter paint on top of the pond. All of it holds still. */
-import { CELL, TAU } from '../config.js';
+import { CELL, TAU, WIDE } from '../config.js';
 import { stage, blob } from './stage.js';
 
 const SNOW = 'rgba(238,247,255,.93)';
@@ -72,14 +72,35 @@ export function paintNight() {
   }
 }
 
-/** The frozen corner top left: corner points as shares of its width and height. */
-const SHEET = [[0, 0], [1.02, 0], [0.93, 0.27], [0.99, 0.48], [0.8, 0.66], [0.73, 0.86], [0.49, 0.89], [0.33, 1.02], [0.14, 0.93], [0, 0.99]];
+/**
+ * The frozen corner top left. All points are shares of the sheet's own width and
+ * height. `size` is that width and height as shares of the window.
+ */
+const SMALL_ICE = {
+  outline: [[0, 0], [1.02, 0], [0.93, 0.27], [0.99, 0.48], [0.8, 0.66], [0.73, 0.86], [0.49, 0.89], [0.33, 1.02], [0.14, 0.93], [0, 0.99]],
+  cracks: [[[0.78, 0.66], [0.6, 0.55], [0.55, 0.36], [0.38, 0.3]], [[0.6, 0.55], [0.42, 0.66], [0.2, 0.62]], [[0.93, 0.27], [0.76, 0.2], [0.68, 0.06]]],
+  streaks: [[0.16, 0.2, 0.2], [0.24, 0.27, 0.11], [0.62, 0.74, 0.14]],
+  clumps: [[0.95, 0.27, 9], [0.88, 0.57, 7], [0.74, 0.84, 11], [0.68, 0.87, 7], [0.31, 0.99, 10], [0.06, 0.93, 12], [0.11, 0.95, 8]],
+};
 
-function sheetCorners() {
+// large screens: a long shelf that stops short of the willow, whose first branch starts at 0.56
+const LARGE_ICE = {
+  size: [0.52, 0.32],
+  outline: [[0, 0], [1, 0], [0.94, 0.16], [0.88, 0.31], [0.71, 0.33], [0.56, 0.37], [0.53, 0.54], [0.48, 0.75], [0.44, 0.85], [0.35, 0.89], [0.27, 0.91], [0.17, 1], [0.08, 0.94], [0, 0.99]],
+  cracks: [[[0.53, 0.54], [0.42, 0.42], [0.38, 0.25], [0.25, 0.2]], [[0.42, 0.42], [0.28, 0.54], [0.12, 0.5]], [[0.88, 0.31], [0.72, 0.19], [0.66, 0.04]]],
+  streaks: [[0.08, 0.22, 0.09], [0.12, 0.29, 0.05], [0.33, 0.74, 0.07]],
+  clumps: [[0.94, 0.16, 9], [0.8, 0.32, 7], [0.56, 0.38, 11], [0.52, 0.56, 7], [0.28, 0.91, 10], [0.04, 0.96, 12], [0.08, 0.95, 8]],
+};
+
+function sheet() {
   const { width: W, height: H } = stage;
-  const narrow = W < 700;
-  // small enough to leave the lily pads free
-  return SHEET.map(([x, y]) => [x * W * (narrow ? 0.6 : 0.29), y * H * (narrow ? 0.25 : 0.34)]);
+  // phones and small windows keep the small corner, which leaves the lily pads free
+  const shape = W >= WIDE ? LARGE_ICE : SMALL_ICE;
+  const [sx, sy] = shape.size ?? (W < 700 ? [0.6, 0.25] : [0.29, 0.34]);
+  const width = sx * W;
+  const height = sy * H;
+  const place = ([x, y]) => [x * width, y * height];
+  return { ...shape, width, height, place, corners: shape.outline.map(place) };
 }
 
 function inside(corners, x, y) {
@@ -93,13 +114,12 @@ function inside(corners, x, y) {
 }
 
 /** Whatever is under the ice can be seen, but not touched or fed. */
-export const underIce = (x, y) => stage.winter && inside(sheetCorners(), x, y);
+export const underIce = (x, y) => stage.winter && inside(sheet().corners, x, y);
 
 /** A see-through sheet of ice, so the fish show faintly as they pass below. */
 export function paintSheet() {
   const { g, angles, cols, rows } = stage;
-  const corners = sheetCorners();
-  const [width, height] = [corners[1][0], corners[corners.length - 1][1]];
+  const { corners, width, height, place, cracks, streaks, clumps } = sheet();
   const trace = (points) => {
     g.beginPath();
     points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
@@ -123,25 +143,48 @@ export function paintSheet() {
 
   g.lineWidth = 3;
   g.strokeStyle = 'rgba(228,244,255,.55)';
-  const cracks = [[[0.78, 0.66], [0.6, 0.55], [0.55, 0.36], [0.38, 0.3]], [[0.6, 0.55], [0.42, 0.66], [0.2, 0.62]], [[0.93, 0.27], [0.76, 0.2], [0.68, 0.06]]];
   for (const crack of cracks) {
-    trace(crack.map(([x, y]) => [x * width, y * height]));
+    trace(crack.map(place));
     g.stroke();
   }
   // a few glossy streaks and clumps of snow
-  for (const [x, y, long] of [[0.16, 0.2, 0.2], [0.24, 0.27, 0.11], [0.62, 0.74, 0.14]]) {
+  for (const [x, y, long] of streaks) {
     trace([[x * width, y * height], [(x + long) * width, (y - long * 0.6) * height]]);
     g.stroke();
   }
-  for (const [x, y, r] of [[0.95, 0.27, 9], [0.88, 0.57, 7], [0.74, 0.84, 11], [0.68, 0.87, 7], [0.31, 0.99, 10], [0.06, 0.93, 12], [0.11, 0.95, 8]]) {
+  for (const [x, y, r] of clumps) {
     blob(x * width, y * height, r, SNOW);
   }
 }
 
 /** A random point well under the ice, for a fish to swim to. */
 export function iceSpot() {
-  const corners = sheetCorners();
-  return { x: corners[1][0] * (0.15 + Math.random() * 0.5), y: corners[corners.length - 1][1] * (0.2 + Math.random() * 0.45) };
+  const { corners, width, height } = sheet();
+  let spot;
+  do {
+    spot = { x: width * (0.1 + Math.random() * 0.55), y: height * (0.15 + Math.random() * 0.6) };
+  } while (!inside(corners, spot.x, spot.y));
+  return spot;
+}
+
+const STAR_FIRST = 20; // seconds until the first shooting star
+const STAR_EVERY = 160;
+const STAR_SECONDS = 1.2;
+
+/** Now and then a shooting star crosses the water, mirrored like the moon. */
+export function drawShootingStar() {
+  const { width: W, height: H, time } = stage;
+  const since = time - STAR_FIRST;
+  const t = (since % STAR_EVERY) / STAR_SECONDS;
+  if (since < 0 || t > 1) return;
+  const n = Math.floor(since / STAR_EVERY); // a different path each time
+  const x = W * (0.55 + ((n * 0.37) % 0.4)) - t * W * 0.45;
+  const y = H * (0.2 + ((n * 0.23) % 0.3)) + t * H * 0.12;
+  const fade = Math.sin(t * Math.PI);
+  for (let i = 0; i < 14; i++) {
+    const wave = Math.sin(i * 0.9 + time * 9) * 3; // the water breaks the line up
+    blob(x + i * 9, y - i * 2.4 + wave, 4.5 - i * 0.25, `rgba(235,245,255,${fade * (1 - i / 14)})`);
+  }
 }
 
 /** At night the little lights between the lily pads are fireflies. */
