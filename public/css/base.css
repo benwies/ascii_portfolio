@@ -61,8 +61,7 @@ body.reading header, body.reading nav, body.reading .hint, body.reading .zzz { d
 /* a friend's postcard, floating on the water. Only where there is room for it */
 .postcard { display: none; }
 @media (min-width: 900px) and (min-height: 500px) {
-  .postcard { display: block; position: fixed; z-index: 1; left: 14px; bottom: max(48px, 9vh); line-height: 0; animation: drift 9s ease-in-out infinite; transition: opacity .5s; }
-  .postcard canvas { width: 209px; height: 182px; }
+  .postcard { display: block; position: fixed; z-index: 1; left: 22px; bottom: max(44px, 8vh); line-height: 0; animation: drift 9s ease-in-out infinite; transition: opacity .5s; }
   .postcard:hover canvas, .postcard:focus-visible canvas { filter: brightness(1.12) drop-shadow(0 0 6px #f0ffb8aa); }
 }
 .night .postcard canvas { filter: brightness(.68) saturate(.85); }
