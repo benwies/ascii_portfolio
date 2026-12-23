@@ -5,7 +5,8 @@ import { createGpuDots } from './gpu.js';
 import { stage, resizeStage } from './stage.js';
 import { createFish, swim, touches, startle, flee } from './fish.js';
 import { createCat, moveCat, touchesCat, petCat } from './cat.js';
-import { paintBackdrop, drawScene, PANIC_SECONDS } from './scene.js';
+import { paintBackdrop, drawScene } from './scene.js';
+import { createFly, pokeFly, moveFly } from './dragonfly.js';
 import { paintSplash, SPLASH_SECONDS } from './splash.js';
 import { createTitle } from './title.js';
 
@@ -16,7 +17,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
   const gpu = createGpuDots(canvas);
   const output = gpu || createDotCanvas(canvas);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { fish: [], pads: [], rings: [], food: [], fly: { x: 0, y: 0, panic: 0 }, cat: createCat() };
+  const state = { fish: [], pads: [], rings: [], food: [], fly: createFly(), cat: createCat() };
   let section = null; // id of the open section
   let dirty = true;
   let last = 0;
@@ -40,6 +41,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     state.rings = [];
     state.food = [];
     state.cat = createCat();
+    state.fly = createFly();
     dirty = true;
     paintTitle();
     onLayout(state.pads);
@@ -106,7 +108,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     }
     const step = reducedMotion && !state.food.length ? 0 : dt;
     feed(step);
-    state.fly.panic = Math.max(0, state.fly.panic - dt);
+    moveFly(state.fly, dt);
     if (!reducedMotion && splash === null) moveCat(state.cat, dt, state.fish, (fish, at) => flee(fish, at.x, at.y));
     state.rings.forEach((ring) => { ring.age += dt; });
     state.rings = state.rings.filter((ring) => ring.age < 1.8);
@@ -125,7 +127,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
       const { fly } = state;
       if (touchesCat(event.clientX, event.clientY)) return petCat(state.cat);
       if (Math.hypot(event.clientX - fly.x, event.clientY - fly.y) < 36) {
-        if (!fly.panic) fly.panic = PANIC_SECONDS;
+        pokeFly(fly, event.clientX, event.clientY);
         return;
       }
       const fish = state.fish.find((one) => touches(one, event.clientX, event.clientY));

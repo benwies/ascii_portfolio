@@ -3,6 +3,7 @@ import { CELL, TAU, WIDE } from '../config.js';
 import { stage, blob, ellipse, curve, orient } from './stage.js';
 import { drawFish } from './fish.js';
 import { drawCat } from './cat.js';
+import { drawFly } from './dragonfly.js';
 import { lilyPad, lotus, willow } from './plants.js';
 import { paintBed, buildScenery, drawScenery, makeLayer, stamp } from './scenery.js';
 
@@ -54,21 +55,6 @@ export function paintBackdrop() {
     paintBed(b);
     buildScenery();
   }
-}
-
-export const PANIC_SECONDS = 2.5;
-
-/** Where the dragonfly is: hovering at home, or racing around after a poke. */
-function placeDragonfly(fly) {
-  const { width: W, height: H, time } = stage;
-  const x = W * 0.78 + Math.sin(time * 0.7) * 46;
-  const y = H * 0.22 + Math.sin(time * 1.3) * 24;
-  // fades the wild flight in quickly and out gently, so it ends back at home
-  const wild = Math.max(0, Math.min(1, (PANIC_SECONDS - fly.panic) / 0.3, fly.panic / 1.1));
-  const mix = wild * wild * (3 - 2 * wild);
-  const t = PANIC_SECONDS - fly.panic;
-  fly.x = x + (W * (0.5 + 0.4 * Math.sin(t * 3.2 + 1.2)) + Math.sin(t * 10) * 26 - x) * mix;
-  fly.y = y + (H * (0.45 + 0.34 * Math.sin(t * 4.3 + 4)) + Math.cos(t * 11) * 22 - y) * mix;
 }
 
 function paintLeaves(pads) {
@@ -148,11 +134,5 @@ export function drawScene({ fish, pads, rings, food, fly, cat }) {
   else willow();
   drawCat(cat);
 
-  // dragonfly
-  placeDragonfly(fly);
-  const { x: dx, y: dy } = fly;
-  curve([dx - 14, dy, dx, dy, dx + 14, dy], 5, '#8fd6ff');
-  for (const side of [-1, 1]) {
-    for (const o of [0, 8]) ellipse(dx + o, dy + side * (8 + Math.sin(time * 30) * 2), 4, 10, side * 0.4, 'rgba(220,245,255,.65)');
-  }
+  drawFly(fly);
 }
