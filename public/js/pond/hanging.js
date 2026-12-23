@@ -6,7 +6,7 @@
 import { TAU } from '../config.js';
 import { stage, orient } from './stage.js';
 
-const SEGMENT = 18; // rough distance between two points of a chain
+const SEGMENT = 11; // rough distance between two points of a chain
 const REACH = 34; // how far around the cursor a strand is caught
 export const STRAND_STEP = 1 / 60;
 
@@ -55,8 +55,8 @@ export function drawStrands(strands, lean) {
     const { x, y, length, drift, seed } = strand;
     const shade = random(seed + 0.1) > 0.55;
     const stem = stems.get(shade ? '#66782f' : '#8f9c3c');
-    for (let i = 0; i <= 8; i++) {
-      const u = i / 8;
+    for (let i = 0; i <= 14; i++) {
+      const u = i / 14;
       const [dx, dy] = offset(strand, u);
       const sx = (1 - u) ** 2 * x + 2 * (1 - u) * u * (x - 6) + u * u * (x + drift) + dx;
       const sy = (1 - u) ** 2 * y + 2 * (1 - u) * u * (y + length * 0.55) + u * u * (y + length) + dy;
@@ -96,10 +96,10 @@ export function drawStrands(strands, lean) {
   }
 }
 
-/** It slips past the hand long before it gets anywhere near level. */
+/** A safety net so nothing flies up to level. Wide enough to leave the curve alone. */
 function hold(strand, i) {
   const p = strand.points[i];
-  const most = ((strand.length * i) / (strand.points.length - 1)) * 0.45;
+  const most = ((strand.length * i) / (strand.points.length - 1)) * 0.6;
   const out = Math.hypot(p.x - p.rx, p.y - p.ry);
   if (out <= most) return;
   p.x = p.rx + ((p.x - p.rx) * most) / out;
@@ -112,7 +112,7 @@ export function brushStrand(strand, ax, ay, bx, by) {
   const dy = by - ay;
   const moved = Math.hypot(dx, dy);
   if (!moved) return;
-  const give = 0.45 * Math.min(1, 26 / moved); // a very fast swipe must not fling it away
+  const give = 0.36 * Math.min(1, 26 / moved); // a very fast swipe must not fling it away
   // where along the strand the hand is closest
   let [at, near] = [0, REACH];
   for (let i = 1; i < strand.points.length; i++) {
@@ -123,10 +123,10 @@ export function brushStrand(strand, ax, ay, bx, by) {
   }
   if (!at) return;
   const grip = 1 - near / REACH;
-  // the whole strand gives way: more and more from the branch down to the hand, fully below it
+  // bent like a cord: little near the branch, most at the hand, the tip trails behind
   for (let i = 1; i < strand.points.length; i++) {
     const p = strand.points[i];
-    const share = Math.min(1, i / at);
+    const share = i <= at ? (i / at) ** 2.2 : Math.max(0.25, 1 - (i - at) * 0.13);
     p.x += dx * give * grip * share;
     p.y += dy * give * grip * share;
     hold(strand, i);
@@ -138,27 +138,41 @@ export function brushStrand(strand, ax, ay, bx, by) {
 export function swingStrand(strand, steps) {
   if (!strand.moving) return;
   const { points, length } = strand;
-  const pull = Math.max(0.004, Math.min(0.012, 0.8 / length)); // long strands swing slower
+  const slow = Math.max(0.6, Math.min(1.3, 110 / length)); // long strands swing slower
   const segment = length / (points.length - 1);
   for (let n = 0; n < steps; n++) {
     for (let i = 1; i < points.length; i++) {
       const p = points[i];
-      const vx = (p.x - p.ox) * 0.965;
-      const vy = (p.y - p.oy) * 0.965;
+      const u = i / (points.length - 1);
+      // firm at the branch, loose at the tip, so a swing runs down the strand as a wave
+      const pull = (0.02 * (1 - u) ** 2 + 0.0035) * slow;
+      const vx = (p.x - p.ox) * 0.972;
+      const vy = (p.y - p.oy) * 0.972;
       p.ox = p.x;
       p.oy = p.y;
       p.x += vx + (p.rx - p.x) * pull;
       p.y += vy + (p.ry - p.y) * pull;
       hold(strand, i);
     }
-    // top down, so every piece stays as long as it was
+    // top down: every piece keeps its length and bends only a little more than the
+    // one above, so the strand curves like a cord and never kinks
+    let above = 0;
     for (let i = 1; i < points.length; i++) {
       const a = points[i - 1];
       const p = points[i];
-      const far = Math.hypot(p.x - a.x, p.y - a.y) || 1;
+      const straight = Math.atan2(p.ry - a.ry, p.rx - a.rx);
+      let turn = Math.atan2(p.y - a.y, p.x - a.x) - straight;
+      turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+      if (i > 1) turn = above + Math.max(-0.26, Math.min(0.26, (turn - above) * 0.75));
+      above = turn;
       const want = Math.hypot(p.rx - a.rx, p.ry - a.ry) || segment;
-      p.x = a.x + ((p.x - a.x) * want) / far;
-      p.y = a.y + ((p.y - a.y) * want) / far;
+      const x = a.x + Math.cos(straight + turn) * want;
+      const y = a.y + Math.sin(straight + turn) * want;
+      // most of that correction is not speed, or the tip would start to jitter
+      p.ox += (x - p.x) * 0.8;
+      p.oy += (y - p.y) * 0.8;
+      p.x = x;
+      p.y = y;
     }
   }
   if (points.some((p) => Math.abs(p.x - p.rx) + Math.abs(p.y - p.ry) > 0.8 || Math.abs(p.x - p.ox) + Math.abs(p.y - p.oy) > 0.08)) return;
