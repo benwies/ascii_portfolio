@@ -1,4 +1,4 @@
-import { TAU } from '../config.js';
+import { TAU, WIDE } from '../config.js';
 import { stage, blob, ellipse, curve, orient } from './stage.js';
 
 const SKINS = [
@@ -7,11 +7,14 @@ const SKINS = [
   ['#e9b840', '#fbeaa8'],
   ['#d9562f', '#2a2320'],
 ];
+// wide screens have more water: a few more fish, slightly bigger
+const MORE_SKINS = [SKINS[1], SKINS[0], SKINS[2]];
 const SEGMENT = 9;
 const random = (a, b) => a + Math.random() * (b - a);
 
 export function createFish(width, height) {
-  return SKINS.map((skin, i) => {
+  const wide = width >= WIDE;
+  return (wide ? [...SKINS, ...MORE_SKINS] : SKINS).map((skin, i) => {
     const x = random(0.2, 0.8) * width;
     const y = random(0.2, 0.8) * height;
     const heading = random(0, TAU);
@@ -20,7 +23,7 @@ export function createFish(width, height) {
       heading,
       speed: random(26, 38),
       phase: random(0, 9),
-      size: i === 3 ? 13 : 16,
+      size: (i === 3 ? 13 : i > 3 ? 12 : 16) * (wide ? 1.15 : 1),
       body: Array.from({ length: 11 }, (_, k) => ({
         x: x - Math.cos(heading) * k * SEGMENT,
         y: y - Math.sin(heading) * k * SEGMENT,

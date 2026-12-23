@@ -4,6 +4,7 @@
  */
 import { CELL } from '../config.js';
 
+const TURN = 12 / Math.PI;
 const cache = new Map();
 
 /** 36 dash shapes (3 sizes x 12 angles) as alpha masks for a cell of px pixels. */
@@ -35,8 +36,9 @@ function masks(px) {
   return shapes;
 }
 
-/** A dim square with a brighter dash on top. */
-function drawDot(buffer, stride, x0, y0, px, r, g, b, glyph, mask) {
+/** A dim square with a brighter dash on top, as px * px pixels. */
+function makeTile(px, r, g, b, glyph, mask) {
+  const tile = new Uint32Array(px * px);
   const boost = 1.02 + ((glyph / 12) | 0) * 0.1;
   const r0 = r >> 1;
   const g0 = g >> 1;
@@ -45,14 +47,19 @@ function drawDot(buffer, stride, x0, y0, px, r, g, b, glyph, mask) {
   const dg = Math.min(255, g * boost + 10) - g0;
   const db = Math.min(255, b * boost + 10) - b0;
   const base = 0xff000000 | (b0 << 16) | (g0 << 8) | r0;
-  for (let y = 0, n = 0; y < px; y++) {
-    let offset = (y0 + y) * stride + x0;
-    for (let x = 0; x < px; x++, n++, offset++) {
-      // most pixels of a cell are plain background
-      if (mask[n] === 0) { buffer[offset] = base; continue; }
-      const a = mask[n] / 255;
-      buffer[offset] = 0xff000000 | ((b0 + db * a) << 16) | ((g0 + dg * a) << 8) | (r0 + dr * a);
-    }
+  for (let n = 0; n < tile.length; n++) {
+    const a = mask[n] / 255;
+    tile[n] = a === 0 ? base : 0xff000000 | ((b0 + db * a) << 16) | ((g0 + dg * a) << 8) | (r0 + dr * a);
+  }
+  return tile;
+}
+
+/** The same few thousand colour and dash pairs repeat, so each is built once. */
+const MAX_TILES = 12000;
+
+function copyTile(buffer, offset, stride, px, tile) {
+  for (let y = 0, n = 0; y < px; y++, offset += stride - px) {
+    for (let x = 0; x < px; x++) buffer[offset++] = tile[n++];
   }
 }
 
@@ -63,6 +70,7 @@ function drawDot(buffer, stride, x0, y0, px, r, g, b, glyph, mask) {
 export function createDotCanvas(canvas) {
   const ctx = canvas.getContext('2d');
   let image, buffer, previous, cols, rows, px;
+  const tiles = new Map();
 
   return {
     resize(newCols, newRows, newPx) {
@@ -74,6 +82,7 @@ export function createDotCanvas(canvas) {
       image = ctx.createImageData(canvas.width, canvas.height);
       buffer = new Uint32Array(image.data.buffer);
       previous = new Int32Array(cols * rows).fill(-1);
+      tiles.clear();
     },
 
     draw(source, angleAt) {
@@ -89,13 +98,20 @@ export function createDotCanvas(canvas) {
           const b = data[o + 2] & 248;
           const light = (r * 0.3 + g * 0.6 + b * 0.1) / 255;
           const size = light < 0.27 ? 0 : light < 0.52 ? 1 : 2;
-          const direction = ((Math.round((angleAt(i, j, k) / Math.PI) * 12) % 12) + 12) % 12;
+          // nearest of 12 directions; the offset keeps the number positive
+          const direction = ((angleAt(i, j, k) * TURN + 1200.5) | 0) % 12;
           const glyph = size * 12 + direction;
           const key = ((r >> 3) << 16) | ((g >> 3) << 11) | ((b >> 3) << 6) | glyph;
           if (previous[k] === key) continue;
           previous[k] = key;
           changed = true;
-          drawDot(buffer, canvas.width, i * px, j * px, px, r, g, b, glyph, shapes[glyph]);
+          let tile = tiles.get(key);
+          if (!tile) {
+            if (tiles.size >= MAX_TILES) tiles.clear();
+            tile = makeTile(px, r, g, b, glyph, shapes[glyph]);
+            tiles.set(key, tile);
+          }
+          copyTile(buffer, j * px * canvas.width + i * px, canvas.width, px, tile);
         }
       }
       if (changed) ctx.putImageData(image, 0, 0);

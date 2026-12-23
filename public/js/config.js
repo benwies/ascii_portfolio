@@ -3,6 +3,8 @@ export const TAU = Math.PI * 2;
 export const FONT = "'IBM Plex Mono', ui-monospace, monospace";
 export const CONTENT_WIDTH = 1120; // keep in sync with css/sections.css
 export const FRAME_MS = 60;
+export const WIDE_FRAME_MS = 75; // big screens have far more dots per frame
+export const WIDE = 900; // from this width on the pond is planted more densely
 
 /** Lily pads on the start page: section id, x and y as a share of the viewport. */
 export const PADS = [

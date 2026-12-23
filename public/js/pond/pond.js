@@ -1,5 +1,5 @@
 /** The animated background: state, input and the frame loop. */
-import { CELL, FONT, FRAME_MS, PADS, PADS_WIDE } from '../config.js';
+import { CELL, FONT, FRAME_MS, WIDE_FRAME_MS, PADS, PADS_WIDE, WIDE } from '../config.js';
 import { createDotCanvas } from './dots.js';
 import { stage, resizeStage } from './stage.js';
 import { createFish, swim } from './fish.js';
@@ -30,7 +30,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     output.resize(stage.cols, stage.rows, cellPixels());
     paintBackdrop();
     const r = Math.min(width * 0.165, height * 0.07, 70);
-    state.pads = (width >= 900 ? PADS_WIDE : PADS).map(([id, x, y]) => ({ id, x: x * width, y: y * height, r }));
+    state.pads = (width >= WIDE ? PADS_WIDE : PADS).map(([id, x, y]) => ({ id, x: x * width, y: y * height, r }));
     state.fish = createFish(width, height);
     state.rings = [];
     state.food = [];
@@ -47,7 +47,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
   function frame(now) {
     requestAnimationFrame(frame);
     // an open section keeps a still background to save power
-    if (document.hidden || (!dirty && (section || (splash === null && now - last < FRAME_MS)))) return;
+    if (document.hidden || (!dirty && (section || (splash === null && now - last < (stage.width >= WIDE ? WIDE_FRAME_MS : FRAME_MS))))) return;
     const dt = Math.max(0, Math.min(0.07, (now - last) / 1000));
     last = now;
     render(dt);
@@ -69,8 +69,11 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     if (!reducedMotion) stage.time += dt;
 
     const { g, angles, cols, rows, time } = stage;
+    // the water's wave: one sine per column times one cosine per row
+    const across = Float32Array.from({ length: cols }, (_, i) => Math.sin(i * 0.18 + time) * 0.35);
     for (let j = 0, k = 0; j < rows; j++) {
-      for (let i = 0; i < cols; i++, k++) angles[k] = Math.sin(i * 0.18 + time) * Math.cos(j * 0.13 + time * 0.7) * 0.35;
+      const down = Math.cos(j * 0.13 + time * 0.7);
+      for (let i = 0; i < cols; i++, k++) angles[k] = across[i] * down;
     }
     const step = reducedMotion && !state.food.length ? 0 : dt;
     state.fish.forEach((fish) => swim(fish, step, state.food, eat));

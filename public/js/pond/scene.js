@@ -1,8 +1,9 @@
 /** Composes one picture of the pond: water, fish, plants and insects. */
-import { CELL, TAU } from '../config.js';
+import { CELL, TAU, WIDE } from '../config.js';
 import { stage, blob, ellipse, curve, orient } from './stage.js';
 import { drawFish } from './fish.js';
 import { lilyPad, lotus, willow } from './plants.js';
+import { paintBed, buildScenery, drawScenery } from './scenery.js';
 
 const backdrop = document.createElement('canvas');
 const DEEP_FISH = [
@@ -44,6 +45,11 @@ export function paintBackdrop() {
     b.beginPath();
     b.ellipse(W * ((i * 0.437) % 1), H * (0.55 + ((i * 0.271) % 1) * 0.45), 3 + (i % 4), 11 + (i % 9), ((i % 5) - 2) * 0.25, 0, TAU);
     b.fill();
+  }
+
+  if (W >= WIDE) {
+    paintBed(b);
+    buildScenery();
   }
 }
 
@@ -110,7 +116,8 @@ export function drawScene({ fish, pads, rings, food }) {
     if (glow > 0.6) blob(W * ((i * 0.713) % 1), H * ((i * 0.291) % 1), 3.5, `rgba(255,240,180,${(glow - 0.6) * 2})`);
   }
 
-  willow();
+  if (W >= WIDE) drawScenery();
+  else willow();
 
   // dragonfly
   const dx = W * 0.78 + Math.sin(time * 0.7) * 46;
