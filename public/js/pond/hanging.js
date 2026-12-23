@@ -113,17 +113,25 @@ export function brushStrand(strand, ax, ay, bx, by) {
   const moved = Math.hypot(dx, dy);
   if (!moved) return;
   const give = 0.45 * Math.min(1, 26 / moved); // a very fast swipe must not fling it away
+  // where along the strand the hand is closest
+  let [at, near] = [0, REACH];
   for (let i = 1; i < strand.points.length; i++) {
     const p = strand.points[i];
     const t = Math.max(0, Math.min(1, ((p.x - ax) * dx + (p.y - ay) * dy) / (moved * moved)));
-    const near = Math.hypot(p.x - ax - dx * t, p.y - ay - dy * t);
-    if (near >= REACH) continue;
-    const grip = 1 - near / REACH;
-    p.x += dx * give * grip;
-    p.y += dy * give * grip;
-    hold(strand, i);
-    strand.moving = true;
+    const far = Math.hypot(p.x - ax - dx * t, p.y - ay - dy * t);
+    if (far < near) [at, near] = [i, far];
   }
+  if (!at) return;
+  const grip = 1 - near / REACH;
+  // the whole strand gives way: more and more from the branch down to the hand, fully below it
+  for (let i = 1; i < strand.points.length; i++) {
+    const p = strand.points[i];
+    const share = Math.min(1, i / at);
+    p.x += dx * give * grip * share;
+    p.y += dy * give * grip * share;
+    hold(strand, i);
+  }
+  strand.moving = true;
 }
 
 /** Advances one moving strand: it swings back like a pendulum and calms down. */
