@@ -2,7 +2,6 @@
 import { CELL, TAU, WIDE } from '../config.js';
 import { stage, blob, ellipse, curve, orient } from './stage.js';
 import { drawFish } from './fish.js';
-import { drawFrog } from './frog.js';
 import { lilyPad, lotus, willow } from './plants.js';
 import { paintBed, buildScenery, drawScenery } from './scenery.js';
 
@@ -69,7 +68,7 @@ function placeDragonfly(fly) {
   fly.y = y + (H * (0.45 + 0.34 * Math.sin(t * 4.3 + 4)) + Math.cos(t * 11) * 22 - y) * mix;
 }
 
-export function drawScene({ fish, pads, rings, food, fly, frog }) {
+export function drawScene({ fish, pads, rings, food, fly }) {
   const { g, width: W, height: H, cols, rows, time } = stage;
   g.drawImage(backdrop, 0, 0, cols * CELL, rows * CELL);
 
@@ -132,7 +131,6 @@ export function drawScene({ fish, pads, rings, food, fly, frog }) {
     if (glow > 0.6) blob(W * ((i * 0.713) % 1), H * ((i * 0.291) % 1), 3.5, `rgba(255,240,180,${(glow - 0.6) * 2})`);
   }
 
-  drawFrog(frog);
   if (W >= WIDE) drawScenery();
   else willow();
 

@@ -6,7 +6,6 @@ import { createFish, swim, touches, startle } from './fish.js';
 import { paintBackdrop, drawScene, PANIC_SECONDS } from './scene.js';
 import { paintSplash, SPLASH_SECONDS } from './splash.js';
 import { createTitle } from './title.js';
-import { createFrog, moveFrog } from './frog.js';
 
 const MAX_FOOD = 12;
 const FISH_PER_FOOD = 3; // the others keep swimming, so they do not all pile up
@@ -14,7 +13,7 @@ const FISH_PER_FOOD = 3; // the others keep swimming, so they do not all pile up
 export function createPond(canvas, titleCanvas, { onLayout }) {
   const output = createDotCanvas(canvas);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { fish: [], pads: [], rings: [], food: [], fly: { x: 0, y: 0, panic: 0 }, frog: createFrog() };
+  const state = { fish: [], pads: [], rings: [], food: [], fly: { x: 0, y: 0, panic: 0 } };
   let section = null; // id of the open section
   let dirty = true;
   let last = 0;
@@ -100,7 +99,6 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     const step = reducedMotion && !state.food.length ? 0 : dt;
     feed(step);
     state.fly.panic = Math.max(0, state.fly.panic - dt);
-    if (!reducedMotion && splash === null) moveFrog(state.frog, dt);
     state.rings.forEach((ring) => { ring.age += dt; });
     state.rings = state.rings.filter((ring) => ring.age < 1.8);
 

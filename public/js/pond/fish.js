@@ -11,6 +11,11 @@ const SKINS = [
 const MORE_SKINS = [SKINS[1], SKINS[0], SKINS[2]];
 const SEGMENT = 9;
 export const SCARED_SECONDS = 2;
+// poke one fish again and again and it gets cross: red, and gone for longer
+const ANGRY_SECONDS = 5;
+const POKES_UNTIL_ANGRY = 4;
+const POKE_MEMORY = 10; // seconds after which a fish forgets the last poke
+const ANGRY_SKIN = ['#ff3a26', '#ff8a5c'];
 const random = (a, b) => a + Math.random() * (b - a);
 
 export function createFish(width, height) {
@@ -23,6 +28,10 @@ export function createFish(width, height) {
       skin,
       heading,
       scared: 0, // seconds left of fleeing
+      flight: SCARED_SECONDS, // how long the current flight lasts
+      angry: false,
+      pokes: 0,
+      pokedAt: 0,
       speed: random(26, 38),
       phase: random(0, 9),
       size: (i === 3 ? 13 : i > 3 ? 12 : 16) * (wide ? 1.15 : 1),
@@ -43,7 +52,13 @@ export function touches(fish, x, y) {
 export function startle(fish, x, y) {
   const head = fish.body[0];
   fish.heading = Math.atan2(head.y - y, head.x - x);
-  fish.scared = SCARED_SECONDS;
+  if (!fish.angry) {
+    fish.pokes = stage.time - fish.pokedAt < POKE_MEMORY ? fish.pokes + 1 : 1;
+    fish.pokedAt = stage.time;
+    fish.angry = fish.pokes >= POKES_UNTIL_ANGRY;
+  }
+  fish.flight = fish.angry ? ANGRY_SECONDS : SCARED_SECONDS;
+  fish.scared = fish.flight;
 }
 
 /** Moves a fish. It heads for the nearest food, otherwise it wanders. */
@@ -58,17 +73,22 @@ export function swim(fish, dt, food, onEat) {
   }
 
   let turn = Math.sin(time * 0.6 + fish.phase) * 0.6;
-  const nearEdge = head.x < 50 || head.x > width - 50 || head.y < 60 || head.y > height - 60;
+  // a fleeing fish is fast, so it has to turn away from the edge earlier and harder
+  const margin = fish.scared ? 70 : 0;
+  const nearEdge = head.x < 50 + margin || head.x > width - 50 - margin || head.y < 60 + margin || head.y > height - 60 - margin;
   const goal = target || (nearEdge ? { x: width / 2, y: height / 2 } : null);
   if (goal) {
     const wanted = Math.atan2(goal.y - head.y, goal.x - head.x) - fish.heading;
-    turn = Math.atan2(Math.sin(wanted), Math.cos(wanted)) * (target ? 3 : 1.2);
+    turn = Math.atan2(Math.sin(wanted), Math.cos(wanted)) * (target ? 3 : fish.scared ? 5 : 1.2);
   }
   fish.heading += turn * dt;
 
   fish.scared = Math.max(0, fish.scared - dt);
-  // a startled fish starts very fast and calms down again
-  const speed = fish.speed * (fish.scared ? 1 + 7 * (fish.scared / SCARED_SECONDS) ** 2 : target ? 2.1 : 1);
+  if (!fish.scared && fish.angry) Object.assign(fish, { angry: false, pokes: 0 });
+  // a startled fish starts very fast and calms down again, an angry one keeps it up
+  const left = fish.scared / fish.flight;
+  const boost = fish.angry ? 3 + 5 * left : 1 + 7 * left ** 2;
+  const speed = fish.speed * (fish.scared ? boost : target ? 2.1 : 1);
   head.x += Math.cos(fish.heading) * speed * dt;
   head.y += Math.sin(fish.heading) * speed * dt;
   if (target && best < 12) onEat(target, head);
@@ -84,7 +104,8 @@ export function swim(fish, dt, food, onEat) {
 
 export function drawFish(fish) {
   const { time } = stage;
-  const { body, skin, size, phase } = fish;
+  const { body, size, phase } = fish;
+  const skin = fish.angry ? ANGRY_SKIN : fish.skin;
   const last = body.length - 1;
 
   // spine with the swimming wave applied
