@@ -26,3 +26,16 @@ createSeason(document.querySelector('.toggles'), pond.setSeason);
 hint.addEventListener('click', () => hint.remove());
 
 addEventListener('resize', () => { if (current === 'homelab') network.paint(); });
+
+// the tab calls you back while you are away
+const title = document.title;
+document.addEventListener('visibilitychange', () => {
+  document.title = document.hidden ? 'the fish miss you ><>' : title;
+});
+
+// a hello for whoever opens the developer tools
+console.log(String.raw`
+     /\_/\
+    ( o.o )     curious? me too.
+     > ^ <
+`);

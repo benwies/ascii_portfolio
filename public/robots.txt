@@ -1,2 +1,4 @@
+#   ><>      ><>
+#        ><>    nothing to hide down here
 User-agent: *
 Allow: /
