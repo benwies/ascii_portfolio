@@ -23,6 +23,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
   let dirty = true;
   let last = 0;
   let cost = 8; // milliseconds one picture takes, averaged
+  let busy = false; // the graphics path has dropped to the slower rate
   let nextVisit = 2; // seconds until another fish heads under the ice
   let splash = reducedMotion ? null : 0; // seconds since the page opened
   const title = createTitle(titleCanvas);
@@ -96,7 +97,11 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
 
   /** As smooth as the machine can do without keeping its processor busy. */
   function frameGap() {
-    if (gpu) return cost < 8 ? GPU_FRAME_MS : GPU_SLOW_FRAME_MS;
+    if (gpu) {
+      // two limits, so a picture that costs about as much as one cannot flip the rate back and forth
+      busy = cost > (busy ? 10 : 13);
+      return busy ? GPU_SLOW_FRAME_MS : GPU_FRAME_MS;
+    }
     const slowest = state.fly.panic || state.fish.some((fish) => fish.scared) ? 40 : stage.width >= WIDE ? WIDE_FRAME_MS : FRAME_MS;
     return Math.min(slowest, Math.max(32, cost * 8));
   }

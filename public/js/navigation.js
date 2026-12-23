@@ -20,7 +20,10 @@ export function createNavigation({ onChange, onPress }) {
     back.hidden = tabs.hidden = !open;
     for (const tab of tabs.children) tab.setAttribute('aria-current', String(tab.dataset.s === open));
     document.body.classList.toggle('reading', Boolean(open));
-    if (open) document.getElementById(open).scrollTop = 0;
+    if (open) {
+      const section = document.getElementById(open);
+      for (const scroller of [section, ...section.querySelectorAll('.story, #net')]) scroller.scrollTop = 0;
+    }
     onChange(open);
   }
 
