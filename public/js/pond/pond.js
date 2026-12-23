@@ -3,7 +3,8 @@ import { CELL, FONT, FRAME_MS, GPU_FRAME_MS, WIDE_FRAME_MS, PADS, PADS_WIDE, WID
 import { createDotCanvas } from './dots.js';
 import { createGpuDots } from './gpu.js';
 import { stage, resizeStage } from './stage.js';
-import { createFish, swim, touches, startle } from './fish.js';
+import { createFish, swim, touches, startle, flee } from './fish.js';
+import { createCat, moveCat } from './cat.js';
 import { paintBackdrop, drawScene, PANIC_SECONDS } from './scene.js';
 import { paintSplash, SPLASH_SECONDS } from './splash.js';
 import { createTitle } from './title.js';
@@ -15,7 +16,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
   const gpu = createGpuDots(canvas);
   const output = gpu || createDotCanvas(canvas);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { fish: [], pads: [], rings: [], food: [], fly: { x: 0, y: 0, panic: 0 } };
+  const state = { fish: [], pads: [], rings: [], food: [], fly: { x: 0, y: 0, panic: 0 }, cat: createCat() };
   let section = null; // id of the open section
   let dirty = true;
   let last = 0;
@@ -37,6 +38,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     state.fish = createFish(width, height);
     state.rings = [];
     state.food = [];
+    state.cat = createCat();
     dirty = true;
     paintTitle();
     onLayout(state.pads);
@@ -102,6 +104,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     const step = reducedMotion && !state.food.length ? 0 : dt;
     feed(step);
     state.fly.panic = Math.max(0, state.fly.panic - dt);
+    if (!reducedMotion && splash === null) moveCat(state.cat, dt, state.fish, (fish, at) => flee(fish, at.x, at.y));
     state.rings.forEach((ring) => { ring.age += dt; });
     state.rings = state.rings.filter((ring) => ring.age < 1.8);
 

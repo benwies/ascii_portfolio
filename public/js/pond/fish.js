@@ -60,6 +60,15 @@ export function startle(fish, x, y) {
   fish.scared = fish.flight;
 }
 
+/** A short dash away from the point, without making the fish any crosser. */
+export function flee(fish, x, y) {
+  const head = fish.body[0];
+  fish.heading = Math.atan2(head.y - y, head.x - x);
+  fish.angry = false;
+  fish.flight = SCARED_SECONDS * 0.7;
+  fish.scared = fish.flight;
+}
+
 /** Moves a fish. It heads for the nearest food, otherwise it wanders. */
 export function swim(fish, dt, food, onEat) {
   const { width, height, time } = stage;
