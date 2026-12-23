@@ -24,7 +24,11 @@ export function makeStrand(x, y, length, drift, seed) {
     const ry = y + length * u;
     return { rx, ry, x: rx, y: ry, ox: rx, oy: ry };
   });
-  return { x, y, length, drift, seed, points, moving: false };
+  // no two hang alike: how far one gives way, how quickly it swings and how soon it rests
+  const give = 0.45 + random(seed + 0.15) * 0.9;
+  const pace = 0.65 + random(seed + 0.35) * 0.7;
+  const damp = 0.8 + random(seed + 0.55) * 0.09;
+  return { x, y, length, drift, seed, points, give, pace, damp, moving: false };
 }
 
 /** Where the chain has carried the spot `u` (0 top, 1 tip) and how far it turned. */
@@ -99,7 +103,7 @@ export function drawStrands(strands, lean) {
 /** A safety net so nothing flies up to level. Wide enough to leave the curve alone. */
 function hold(strand, i) {
   const p = strand.points[i];
-  const most = ((strand.length * i) / (strand.points.length - 1)) * 0.45;
+  const most = ((strand.length * i) / (strand.points.length - 1)) * 0.3 * strand.give;
   const out = Math.hypot(p.x - p.rx, p.y - p.ry);
   if (out <= most) return;
   p.x = p.rx + ((p.x - p.rx) * most) / out;
@@ -112,7 +116,7 @@ export function brushStrand(strand, ax, ay, bx, by) {
   const dy = by - ay;
   const moved = Math.hypot(dx, dy);
   if (!moved) return;
-  const give = 0.18 * Math.min(1, 26 / moved); // a very fast swipe must not fling it away
+  const give = 0.14 * strand.give * Math.min(1, 26 / moved); // a very fast swipe must not fling it away
   // where along the strand the hand is closest
   let [at, near] = [0, REACH];
   for (let i = 1; i < strand.points.length; i++) {
@@ -138,7 +142,7 @@ export function brushStrand(strand, ax, ay, bx, by) {
 export function swingStrand(strand, steps) {
   if (!strand.moving) return;
   const { points, length } = strand;
-  const slow = Math.max(0.6, Math.min(1.3, 110 / length)); // long strands swing slower
+  const slow = Math.max(0.6, Math.min(1.3, 110 / length)) * strand.pace; // long strands swing slower
   const segment = length / (points.length - 1);
   for (let n = 0; n < steps; n++) {
     for (let i = 1; i < points.length; i++) {
@@ -146,8 +150,8 @@ export function swingStrand(strand, steps) {
       const u = i / (points.length - 1);
       // firm at the branch, loose at the tip, so a swing runs down the strand as a wave
       const pull = (0.007 * (1 - u) ** 2 + 0.0022) * slow;
-      const vx = (p.x - p.ox) * 0.86;
-      const vy = (p.y - p.oy) * 0.86;
+      const vx = (p.x - p.ox) * strand.damp;
+      const vy = (p.y - p.oy) * strand.damp;
       p.ox = p.x;
       p.oy = p.y;
       p.x += vx + (p.rx - p.x) * pull;
