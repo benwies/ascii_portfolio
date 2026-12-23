@@ -9,6 +9,7 @@ const SHOULDER = [-13, -34];
 const PAW_REST = [-14, -2];
 const PAW_RAISED = [-37, -54];
 const HEART_SECONDS = 1.4;
+const JOY_SECONDS = 1.8; // how long she wiggles after being petted
 const HEART_PAUSE = 3; // petting again sooner does nothing
 const HEART = ['01010', '11111', '01110', '00100'];
 const REST_SECONDS = 2.5; // pause between two swipes
@@ -109,7 +110,12 @@ export function drawCat(cat) {
   const progress = cat.strike > 0 ? 1 - cat.strike / STRIKE_SECONDS : null;
   const lean = progress === null ? 0 : -4 * Math.sin(progress * Math.PI);
   const breath = Math.sin(time * 1.9) * 0.9;
-  const sway = Math.sin(time * 1.3) * 11;
+  // petted: she rocks her head, bounces and wags, fading in and out
+  const since = time - cat.petted;
+  const joy = since < JOY_SECONDS ? Math.sin((since / JOY_SECONDS) * Math.PI) : 0;
+  const rock = Math.sin(since * 8) * joy;
+  const hop = Math.abs(Math.sin(since * 8)) * 4 * joy;
+  const sway = Math.sin(time * 1.3) * 11 + Math.sin(since * 11) * 13 * joy;
   const twitch = time % 5.3 < 0.25 ? 4 : 0;
   const blink = time % 3.7 < 0.16;
 
@@ -123,7 +129,7 @@ export function drawCat(cat) {
   line([42 + sway * 0.4, -34], [36 + sway, -50], [46 + sway, -54], 9, DARK);
 
   // body and legs
-  patch(3, -28, 26, 30 + breath, 0, FUR, 1.2);
+  patch(3, -28 - hop * 0.5, 26, 30 + breath + hop * 0.5, 0, FUR, 1.2);
   patch(16, -26, 13, 20, 0.2, GINGER, 1.2);
   patch(-5, -28, 11, 19, 0, '#fffaf0', 1.57);
   // the left front leg is the one she swipes with
@@ -135,7 +141,11 @@ export function drawCat(cat) {
   g.save();
   g.translate(lean * s, 0);
   // ears, then the head over them
-  const head = -66 - breath * 0.5;
+  const head = -66 - breath * 0.5 - hop;
+  // the head tips from side to side around the neck
+  g.translate(...at(-4, head + 18));
+  g.rotate(rock * 0.22);
+  g.translate(...at(-4, head + 18).map((v) => -v));
   triangle([-27, head - 7], [-22 - twitch, head - 36], [-5, head - 18], GINGER);
   triangle([19, head - 7], [15, head - 36], [-1, head - 18], DARK);
   triangle([-22, head - 13], [-20 - twitch, head - 28], [-11, head - 18], '#f2a4ae');
@@ -147,7 +157,8 @@ export function drawCat(cat) {
 
   // face
   for (const eye of [-13, 6]) {
-    if (blink) line([eye - 4, head], [eye, head + 3], [eye + 4, head], 3, '#1c140f');
+    if (joy > 0.25) line([eye - 5, head + 2], [eye, head - 6], [eye + 5, head + 2], 3, '#1c140f'); // happy ^ ^
+    else if (blink) line([eye - 4, head], [eye, head + 3], [eye + 4, head], 3, '#1c140f');
     else {
       blob(...at(eye, head), 4.6 * s, '#1c140f');
       blob(...at(eye - 1.5, head - 1.5), 1.6 * s, '#fffaf0');
