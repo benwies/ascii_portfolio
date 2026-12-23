@@ -1,5 +1,6 @@
 import { TAU } from '../config.js';
 import { stage, blob, ellipse, curve, orient } from './stage.js';
+import { snowCap } from './season-art.js';
 
 export function lilyPad(x, y, size, notch, dark, pressed) {
   const { g } = stage;
@@ -26,6 +27,7 @@ export function lilyPad(x, y, size, notch, dark, pressed) {
   g.beginPath();
   g.arc(x, y, R - 2, notch + 0.25, notch + TAU - 0.25);
   g.stroke();
+  snowCap(x, y, R);
 }
 
 export function lotus(x, y, R, outer, inner) {
@@ -54,7 +56,8 @@ export function willow() {
       const u = y / length;
       const px = x + sway * u * u;
       for (const side of [-1, 1]) {
-        ellipse(px + side * 5, y + 4, 7, 2.6, 1.57 - side * 0.6, (i + y) % 3 ? '#c3bd52' : '#e8d46c');
+        const [leaf, pale] = stage.winter ? ['#a9bfb4', '#e6f1f4'] : ['#c3bd52', '#e8d46c'];
+        ellipse(px + side * 5, y + 4, 7, 2.6, 1.57 - side * 0.6, (i + y) % 3 ? leaf : pale);
         orient(px + side * 5, y + 4, 6, 1.57 - side * 0.6);
       }
     }

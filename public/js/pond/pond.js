@@ -4,7 +4,7 @@ import { createDotCanvas } from './dots.js';
 import { createGpuDots } from './gpu.js';
 import { stage, resizeStage } from './stage.js';
 import { createFish, swim, touches, startle, flee } from './fish.js';
-import { createCat, moveCat, touchesCat, petCat } from './cat.js';
+import { createCat, moveCat, touchesCat, petCat, snoreSpot } from './cat.js';
 import { paintBackdrop, drawScene } from './scene.js';
 import { createFly, pokeFly, moveFly } from './dragonfly.js';
 import { paintSplash, SPLASH_SECONDS } from './splash.js';
@@ -24,6 +24,13 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
   let cost = 8; // milliseconds one picture takes, averaged
   let splash = reducedMotion ? null : 0; // seconds since the page opened
   const title = createTitle(titleCanvas);
+  const zzz = document.querySelector('.zzz'); // real letters, finer than the pond's dots
+
+  function snore() {
+    const spot = snoreSpot(state.cat);
+    if (zzz.hidden !== !spot) zzz.hidden = !spot;
+    if (spot) Object.assign(zzz.style, { left: `${spot.x}px`, top: `${spot.y}px` });
+  }
   const paintTitle = () => title(section, stage.width, cellPixels());
 
   /** Pixels per cell. Large screens are rendered a little coarser. */
@@ -117,6 +124,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     drawScene(state);
     if (splash !== null) advanceSplash(dt);
     dirty = false;
+    snore();
     output.draw(g, (i, j, k) => angles[k]);
   }
 
@@ -125,7 +133,7 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
     // easter eggs: poking an animal scares it instead of dropping food
     if (!reducedMotion) {
       const { fly } = state;
-      if (touchesCat(event.clientX, event.clientY)) return petCat(state.cat);
+      if (touchesCat(state.cat, event.clientX, event.clientY)) return petCat(state.cat);
       if (Math.hypot(event.clientX - fly.x, event.clientY - fly.y) < 36) {
         pokeFly(fly, event.clientX, event.clientY);
         return;
@@ -153,6 +161,14 @@ export function createPond(canvas, titleCanvas, { onLayout }) {
       layout();
       requestAnimationFrame(frame);
       document.fonts?.load(`700 40px ${FONT}`).then(paintTitle, () => {});
+    },
+    /** Turns night and winter on or off. */
+    setSeason({ night, winter }) {
+      if (night === stage.night && winter === stage.winter) return;
+      const snowChanged = winter !== stage.winter;
+      Object.assign(stage, { night, winter });
+      if (snowChanged && stage.width) paintBackdrop(); // snow is part of the still layers
+      dirty = true;
     },
     /** Pushes a lily pad into the water, or lets it come up again. */
     press(index, down) {

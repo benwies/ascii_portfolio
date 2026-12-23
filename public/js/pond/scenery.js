@@ -5,6 +5,7 @@
 import { CELL, TAU } from '../config.js';
 import { stage, blob, ellipse, curve, orient } from './stage.js';
 import { lilyPad, lotus } from './plants.js';
+import { snowCap } from './season-art.js';
 
 /** Repeatable "random" number, so the pond looks the same after a resize. */
 const random = (n) => {
@@ -136,6 +137,9 @@ function reeds(x, spread, count, seed) {
     if (i % 4 === 0) {
       ellipse(tip, top, 6, 18, (tip - base) / 260, '#8a5a32');
       orient(tip, top, 14, 1.57);
+      snowCap(tip, top - 6, 13);
+    } else if (stage.winter) {
+      blob(tip, top, 4, '#eaf4ff');
     }
   }
 }
@@ -160,7 +164,8 @@ function strand(x, y, length, drift, seed) {
     const px = x + drift * u * u;
     for (const side of [-1, 1]) {
       const lean = 1.57 - side * 0.6;
-      const color = shade ? '#8b9a3a' : random(seed + d + side) > 0.72 ? '#eedb72' : '#bfba4e';
+      let color = shade ? '#8b9a3a' : random(seed + d + side) > 0.72 ? '#eedb72' : '#bfba4e';
+      if (stage.winter) color = shade ? '#86a39a' : random(seed + d + side) > 0.72 ? '#eef7fa' : '#b4cac4';
       const size = 7.5 - u * 2.5;
       ellipse(px + side * 4.5, y + d + side * 3, size, size * 0.34, lean, color);
       orient(px + side * 4.5, y + d, 5, lean);
@@ -183,6 +188,7 @@ function willowBranch([from, rise, to, fall, reach, seed]) {
     strand(x, y, height * reach * long, (random(s + 0.9) - 0.5) * 34, s);
   }
   curve([...start, ...bend, ...end], 7, '#4a3f24');
+  if (stage.winter) curve([start[0], start[1] - 5, bend[0], bend[1] - 5, end[0], end[1] - 4], 4, '#eef7ff');
   for (let i = 0; i < 60; i++) {
     const s = seed + i + 900;
     const [x, y] = point(random(s));

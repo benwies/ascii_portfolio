@@ -2,8 +2,9 @@
 import { CELL, TAU, WIDE } from '../config.js';
 import { stage, blob, ellipse, curve, orient } from './stage.js';
 import { drawFish } from './fish.js';
-import { drawCat } from './cat.js';
+import { drawCat, drawCatSigns } from './cat.js';
 import { drawFly } from './dragonfly.js';
+import { paintIce, paintNight } from './season-art.js';
 import { lilyPad, lotus, willow } from './plants.js';
 import { paintBed, buildScenery, drawScenery, makeLayer, stamp } from './scenery.js';
 
@@ -50,6 +51,8 @@ export function paintBackdrop() {
     b.ellipse(W * ((i * 0.437) % 1), H * (0.55 + ((i * 0.271) % 1) * 0.45), 3 + (i % 4), 11 + (i % 9), ((i % 5) - 2) * 0.25, 0, TAU);
     b.fill();
   }
+
+  if (stage.winter) paintIce(b);
 
   if (W >= WIDE) {
     paintBed(b);
@@ -135,4 +138,6 @@ export function drawScene({ fish, pads, rings, food, fly, cat }) {
   drawCat(cat);
 
   drawFly(fly);
+  if (stage.night) paintNight();
+  drawCatSigns(cat);
 }

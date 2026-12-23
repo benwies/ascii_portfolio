@@ -1,6 +1,7 @@
 import { createPond } from './pond/pond.js';
 import { createNavigation } from './navigation.js';
 import { createNetwork } from './homelab/network.js';
+import { createSeason } from './season.js';
 
 const network = createNetwork(document.getElementById('net'));
 const hint = document.querySelector('.hint');
@@ -21,6 +22,7 @@ const navigation = createNavigation({
 });
 pond = createPond(document.getElementById('c'), document.getElementById('t'), { onLayout: navigation.placePads });
 pond.start();
+createSeason(document.querySelector('.toggles'), pond.setSeason);
 hint.addEventListener('click', () => hint.remove());
 
 addEventListener('resize', () => { if (current === 'homelab') network.paint(); });

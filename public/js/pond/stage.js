@@ -12,6 +12,8 @@ export const stage = {
   rows: 0,
   angles: new Float32Array(0),
   time: 0,
+  night: false,
+  winter: false,
 };
 
 export function resizeStage(width, height) {
