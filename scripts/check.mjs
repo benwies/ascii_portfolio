@@ -11,7 +11,8 @@ const files = readdirSync(root, { recursive: true }).map((f) => join(root, f));
 for (const file of files.filter((f) => /\.(html|js|css)$/.test(f))) {
   const text = readFileSync(file, 'utf8');
   const fail = (message) => problems.push(`${relative(project, file)}: ${message}`);
-  if (/<script(?![^>]*\bsrc=)/i.test(text)) fail('inline script');
+  // a JSON-LD block is data for search engines, browsers never run it
+  if (/<script(?![^>]*\bsrc=)(?![^>]*\btype="application\/ld\+json")/i.test(text)) fail('inline script');
   if (/<style|\sstyle="|\son\w+="/i.test(text)) fail('inline style or event handler');
   if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/.test(text)) fail('unsafe DOM or code API');
   if (/(src=|url\(|@import\s+)["']?(https?:)?\/\//i.test(text)) fail('external resource');
