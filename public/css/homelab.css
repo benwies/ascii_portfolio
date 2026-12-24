@@ -1,3 +1,8 @@
+/* the way to the full documentation, above everything else */
+.repo { display: block; margin: 0 0 16px; padding: 10px 0; border-block: 2px dotted var(--accent); color: var(--text); text-decoration: none; line-height: 1.5; }
+.repo strong { display: block; color: var(--accent); font-size: 16px; }
+.repo:hover, .repo:focus-visible { background: #ffcf8a1a; }
+
 /* network diagram */
 #net { position: relative; height: 575px; margin: 0 -10px; }
 #nc, .wires { position: absolute; left: 0; top: 0; -webkit-mask-image: linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000); mask-image: linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000); }
@@ -12,10 +17,10 @@
 
 @media (min-width: 900px) {
   /* the diagram stays where it is, only the text beside it scrolls */
-  #homelab:not([hidden]) { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); grid-template-rows: max-content minmax(0, 1fr); column-gap: 56px; overflow: hidden; }
+  #homelab:not([hidden]) { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); grid-template-rows: max-content max-content minmax(0, 1fr); column-gap: 56px; overflow: hidden; }
   #homelab > * { grid-column: 2; }
   /* on a low window the diagram can still be scrolled by itself */
-  #homelab > #net { grid-column: 1; grid-row: 1 / span 2; align-self: start; max-height: 100%; overflow: hidden auto; margin: 0; scrollbar-width: none; }
+  #homelab > #net { grid-column: 1; grid-row: 1 / span 3; align-self: start; max-height: 100%; overflow: hidden auto; margin: 0; scrollbar-width: none; }
   #homelab > .story { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3d6b47 transparent; }
   #homelab > .lead { font-size: 16px; }
   #homelab h3:first-of-type { margin-top: 4px; }
