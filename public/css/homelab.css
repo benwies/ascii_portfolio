@@ -1,7 +1,7 @@
 /* the way to the full documentation, above everything else */
 .repo { display: block; margin: 0 0 16px; padding: 10px 0; border-block: 2px dotted var(--accent); color: var(--text); text-decoration: none; line-height: 1.5; }
-.repo strong { display: block; color: var(--accent); font-size: 16px; animation: call 1s step-end infinite; }
-/* white and orange, changing every half second */
+.repo strong { display: block; color: #ff6b5e; font-size: 16px; animation: call 1s step-end infinite; }
+/* white and red, changing every half second */
 @keyframes call { 50% { color: #fff; } }
 @media (prefers-reduced-motion: reduce) { .repo strong { animation: none; } }
 .repo:hover, .repo:focus-visible { background: #ffcf8a1a; }
